@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://levels/props/tree.tscn" id="6_tree"]
 [ext_resource type="PackedScene" path="res://levels/props/rock.tscn" id="7_rock"]
 [ext_resource type="PackedScene" path="res://levels/level_exit.tscn" id="8_exit"]
+[ext_resource type="Script" path="res://components/thought/thought_trigger.gd" id="9_thought_trigger"]
+[ext_resource type="PackedScene" path="res://components/thought/thought_zone.tscn" id="10_thought_zone"]
+[ext_resource type="PackedScene" path="res://levels/props/inspectable.tscn" id="11_inspectable"]
 
 [sub_resource type="Environment" id="Environment_level"]
 background_mode = 1
@@ -63,6 +66,9 @@ size = Vector3(1, 1.5, 9)
 [sub_resource type="BoxMesh" id="BoxMesh_path_10"]
 material = SubResource("Mat_path")
 size = Vector3(49, 0.02, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_footprints"]
+size = Vector3(2, 3, 6)
 
 [node name="Level01" type="Node3D"]
 script = ExtResource("1_level")
@@ -280,3 +286,35 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -20, 0, 0)
 [node name="Exit" parent="." instance=ExtResource("8_exit")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.3, 0, 0)
 opening_width = 6
+
+[node name="Thoughts" type="Node3D" parent="."]
+
+[node name="StartThought" type="Node" parent="Thoughts"]
+script = ExtResource("9_thought_trigger")
+text = "The road east. Whatever waits there, I will not turn back."
+milestone = &"level_started"
+delay = 1.0
+
+[node name="ClearedThought" type="Node" parent="Thoughts"]
+script = ExtResource("9_thought_trigger")
+text = "Silence again. The way is open."
+milestone = &"encounter_cleared"
+delay = 0.5
+
+[node name="FootprintsZone" parent="Thoughts" instance=ExtResource("10_thought_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 0)
+
+[node name="CollisionShape3D" parent="Thoughts/FootprintsZone" index="0"]
+shape = SubResource("BoxShape3D_footprints")
+
+[node name="ThoughtTrigger" parent="Thoughts/FootprintsZone" index="1"]
+text = "Fresh footprints in the mud. I am not alone on this road."
+
+[node name="Milestone" parent="Thoughts" instance=ExtResource("11_inspectable")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -3.5)
+
+[node name="ThoughtTrigger" parent="Thoughts/Milestone" index="2"]
+text = "A worn milestone. Someone scratched the name of the town away."
+
+[editable path="Thoughts/FootprintsZone"]
+[editable path="Thoughts/Milestone"]

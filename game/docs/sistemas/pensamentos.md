@@ -53,6 +53,12 @@ examinar um objeto com a tecla de interação (E).
   player podendo agir (vivo e fora da vulnerabilidade). O marco de pedra pode ser examinado de
   novo.
 
+## Conteúdo de validação (fase 1)
+Textos provisórios em inglês, em `levels/level_01.tscn` > `Thoughts`:
+- `StartThought` (`level_started`, `delay` 1 s) e `ClearedThought` (`encounter_cleared`, 0,5 s).
+- `FootprintsZone`: faixa de 2×6 m atravessando a estrada em x = -13, antes do primeiro capanga.
+- `Milestone` (`Inspectable`): marco de pedra ao norte da estrada, em (-16, -3,5).
+
 ## Sinais
 - `ThoughtTrigger.thought_requested` → `Level.thought_requested` (repasse) →
   `ThoughtDisplay.show_thought`, ligado pela `LevelSequence` a cada fase carregada.
@@ -65,3 +71,6 @@ examinar um objeto com a tecla de interação (E).
 - `test/unit/thought_timing_test.gd`: mínimo, crescimento com o texto e máximo.
 - `test/unit/thought_trigger_test.gd`: emite o texto, `once`, repetível e `delay`.
 - `test/unit/interaction_rules_test.gd`: mais próximo no chão, lista vazia e empate.
+- `test/scenes/thought_flow_test.gd`: na fase 1, o pensamento do início aparece, a tecla de
+  interação vai para o marco com o player perto e a ação `interact` mostra o texto dele.
+- A posição da tecla na tela e a leitura dos textos não são testáveis: valide jogando.

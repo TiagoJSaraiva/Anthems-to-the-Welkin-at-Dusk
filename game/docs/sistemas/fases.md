@@ -17,7 +17,7 @@ Todas com chão de 44×24 m (de -22 a 22 em X, de -12 a 12 em Z), bordas, o play
 
 | Cena | Caminho | Inimigos |
 |---|---|---|
-| `level_01.tscn` | Estrada reta pela floresta (z = 0) | 2 capangas, 1 ladrão |
+| `level_01.tscn` | Estrada reta pela floresta (z = 0); pensamentos de validação e um marco de pedra para examinar (`pensamentos.md`) | 2 capangas, 1 ladrão |
 | `level_02.tscn` | Caminho em S entre pedras (entra em z = 6, passa por z = -6, sai em z = 6) | 2 capangas, 2 ladrões |
 | `level_03.tscn` | Estrada até uma clareira com quatro pedras e saída do outro lado | 3 capangas, 2 ladrões |
 
