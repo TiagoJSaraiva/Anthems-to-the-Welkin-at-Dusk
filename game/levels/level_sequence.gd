@@ -26,6 +26,7 @@ var _transitioning: bool = false
 @onready var camera: FixedCamera = $FixedCamera
 @onready var fade: ScreenFade = $ScreenFade
 @onready var debug_overlay: DebugOverlay = $DebugOverlay
+@onready var thought_display: ThoughtDisplay = $ThoughtDisplay
 @onready var _level_slot: Node3D = $LevelSlot
 
 
@@ -46,11 +47,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Troca na hora a fase atual pela de índice `index` (dá a volta na lista), com um player novo no
-## início dela, e emite `level_loaded`.
+## início dela, e emite `level_loaded`. O pensamento da fase anterior sai da tela.
 func load_level(index: int) -> void:
 	if current_level != null:
 		_level_slot.remove_child(current_level)
 		current_level.queue_free()
+	thought_display.clear()
 	current_index = wrapi(index, 0, levels.size())
 	current_level = levels[current_index].instantiate() as Level
 	_level_slot.add_child(current_level)

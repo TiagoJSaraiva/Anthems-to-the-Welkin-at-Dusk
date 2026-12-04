@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://ui/transition/screen_fade.tscn" id="7_fade"]
 [ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="8_debug_overlay"]
 [ext_resource type="PackedScene" path="res://filters/screen_filter.tscn" id="9_screen_filter"]
+[ext_resource type="PackedScene" path="res://ui/thought/thought_display.tscn" id="10_thought_display"]
 
 [node name="LevelSequence" type="Node3D"]
 script = ExtResource("1_sequence")
@@ -22,5 +23,7 @@ player_scene = ExtResource("5_player")
 [node name="ScreenFilter" parent="." instance=ExtResource("9_screen_filter")]
 
 [node name="DebugOverlay" parent="." instance=ExtResource("8_debug_overlay")]
+
+[node name="ThoughtDisplay" parent="." instance=ExtResource("10_thought_display")]
 
 [node name="ScreenFade" parent="." instance=ExtResource("7_fade")]
