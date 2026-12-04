@@ -1,7 +1,7 @@
 # 0017 — Fases como cenas filhas de uma sequência persistente
 
 - **Data**: 2026-11
-- **Status**: aceita
+- **Status**: aceita (a Main Scene foi substituída pela 0021)
 
 ## Contexto
 O jogo passa a ter fases encadeadas: o player entra por um lado, enfrenta os inimigos e sai pelo

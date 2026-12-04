@@ -6,7 +6,7 @@ inimigos posicionados e sai pelo outro (leste). A saída só abre sem inimigos v
 fase escurece e clareia a tela. Decisão 0017.
 
 ## Componentes
-- `levels/level_sequence.gd` + `.tscn` (`LevelSequence`, **Main Scene**): carrega as fases da lista `levels` em ordem, cria o player no início de cada uma, enquadra a `FixedCamera` em `view_bounds` da fase e liga o painel de debug. Trata o F5 (reaparecer os inimigos da fase atual).
+- `levels/level_sequence.gd` + `.tscn` (`LevelSequence`, cena do jogo, aberta pelo menu; decisão 0021): carrega as fases da lista `levels` em ordem, cria o player no início de cada uma, enquadra a `FixedCamera` em `view_bounds` da fase e liga o painel de debug. Trata o F5 (reaparecer os inimigos da fase atual).
 - `levels/level.gd` (`Level`): raiz de cada fase. `start(player)` dá o alvo ao encontro e spawna; `get_player_start()`; `respawn_enemies()`; `calm()`. Abre a saída quando o encontro emite `all_enemies_died` (ou na hora, se não houver inimigos).
 - `levels/level_exit.gd` + `.tscn` (`LevelExit`): barreira vermelha translúcida (StaticBody3D na camada `world`) com `opening_width` metros ao longo de Z local e, logo depois dela em +X local, uma área que detecta só o player (máscara `player`). `open()` tira a barreira; com ela aberta, a entrada do player emite `player_entered`.
 - `ui/transition/screen_fade.gd` + `.tscn` (`ScreenFade`): CanvasLayer (camada 10) com um ColorRect preto; `fade_out()` e `fade_in()` podem ser aguardados (`fade_out_time` e `fade_in_time`, 0,4 s cada).

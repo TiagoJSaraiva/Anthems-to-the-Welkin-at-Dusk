@@ -23,7 +23,8 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 ```
 
 ## Cenas principais
-- `levels/level_sequence.tscn` (**Main Scene**) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ScreenFade`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e recarrega a fase quando o player morre. Ver `sistemas/fases.md`.
+- `ui/main_menu/main_menu.tscn` (**Main Scene**, decisão 0021) → `MainMenu` (Control, `main_menu.gd`) → `Background`, `Center/Items` com `%Title`, `%PlayButton` e `%QuitButton`. "Play" troca a cena pela `LevelSequence`; "Quit" fecha o jogo. Sem filtro de tela. Ver `sistemas/menu.md`.
+- `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ScreenFade`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e recarrega a fase quando o player morre. Ver `sistemas/fases.md`.
 - `levels/level_01.tscn`, `level_02.tscn`, `level_03.tscn` → `Level` (Node3D, `level.gd`) → `WorldEnvironment`, `Sun`, `Ground` (chão 44×24 m e o caminho), `Walls`, `Props` (instâncias de `levels/props/tree.tscn` e `rock.tscn`), `Encounter` com `SpawnPoint`s, `PlayerStart` (Marker3D) e `Exit` (`LevelExit`).
 - `levels/level_exit.tscn` → `LevelExit` (Node3D) → `Barrier` (StaticBody3D, camada `world`) e `Trigger` (Area3D, máscara `player`).
 - `filters/screen_filter.tscn` → `ScreenFilter` (CanvasLayer, camada -1: sobre o 3D e abaixo de toda UI) → `Dither` (ColorRect), `BackBufferCopy` e `OldFilm` (ColorRect): dithering pixelado em tons de cinza com realce vermelho e, por cima, filme antigo. Ver `sistemas/filtro-de-tela.md`.
