@@ -1,8 +1,9 @@
-# Pensamentos
+# Pensamentos e interação
 
 ## Propósito
 Dar voz ao player: frases curtas que aparecem na tela, centralizadas na horizontal e um pouco
-abaixo do meio, sem pausar o jogo. Disparadas por marcos da fase ou ao entrar num lugar.
+abaixo do meio, sem pausar o jogo. Disparadas por marcos da fase, ao entrar num lugar ou ao
+examinar um objeto com a tecla de interação (E).
 
 ## Componentes
 - `ui/thought/thought_display.tscn` + `ui/thought/thought_display.gd` (`ThoughtDisplay`,
@@ -17,7 +18,21 @@ abaixo do meio, sem pausar o jogo. Disparadas por marcos da fase ou ao entrar nu
   ligue "Editable Children" para editar o texto e o formato.
 - `levels/level.gd` (`Level`): junta os `ThoughtTrigger` que estão dentro da fase, repassa os
   pedidos deles em `thought_requested` e dispara os marcados com um marco.
-- `levels/level_sequence.gd` (`LevelSequence`): liga `Level.thought_requested` ao `ThoughtDisplay`.
+- `levels/level_sequence.gd` (`LevelSequence`): liga `Level.thought_requested` ao `ThoughtDisplay`
+  e `Player.interaction_focus_changed` ao `InteractionPrompt`.
+- `components/interaction/interactable.gd` (`Interactable`, Area3D na camada `interactables`): um
+  objeto usável. `interact()` emite `interacted`; `prompt_height` diz onde a tecla aparece.
+- `components/interaction/interactor.gd` (`Interactor`, Area3D com máscara `interactables`, filho
+  do player): acompanha os objetos ao alcance, dá foco ao mais próximo e emite `focus_changed`.
+  `try_interact()` usa o objeto em foco; `set_active(false)` (na morte) tira o foco.
+- `components/interaction/interaction_rules.gd` (`InteractionRules`): regra pura do mais próximo.
+- `ui/interaction/interaction_prompt.tscn` + `ui/interaction/interaction_prompt.gd`
+  (`InteractionPrompt`, CanvasLayer na camada 5): selo com "E" sobre o objeto em foco, projetado
+  pela câmera a cada quadro. É UI, então fica acima do filtro de tela.
+- `levels/props/inspectable.tscn` + `levels/props/inspectable.gd` (`Inspectable`): prop provisório
+  (marco de pedra) com `Interactable` e `ThoughtTrigger` (`once` desligado); examinar faz pensar.
+  Na fase, ligue "Editable Children" para trocar o texto.
+- `player/player.gd` (`Player`): com a ação `interact`, chama `Interactor.try_interact()`.
 
 ## Regras
 - O texto fica entre 60% e 68% da altura da tela e entre 15% e 85% da largura, com quebra de
@@ -33,12 +48,20 @@ abaixo do meio, sem pausar o jogo. Disparadas por marcos da fase ou ao entrar nu
 - **Zona:** pensa quando o player entra na área.
 - `once` (padrão): cada gatilho pensa uma vez por carga da fase. Morrer recarrega a fase, e os
   pensamentos dela voltam a valer.
+- **Interação:** o alcance é a soma das áreas (esfera de 0,8 m no player, 1,5 m no marco de
+  pedra). Com vários objetos ao alcance, o foco fica no mais próximo no chão. A tecla vale só com o
+  player podendo agir (vivo e fora da vulnerabilidade). O marco de pedra pode ser examinado de
+  novo.
 
 ## Sinais
 - `ThoughtTrigger.thought_requested` → `Level.thought_requested` (repasse) →
   `ThoughtDisplay.show_thought`, ligado pela `LevelSequence` a cada fase carregada.
 - `ThoughtZone.body_entered` → `ThoughtZone._on_body_entered` → `ThoughtTrigger.fire()`.
+- `Interactor.focus_changed` → `Player.interaction_focus_changed` (repasse) →
+  `InteractionPrompt.set_target`, ligado pela `LevelSequence`.
+- `Interactable.interacted` → `Inspectable._on_interactable_interacted` → `ThoughtTrigger.fire()`.
 
 ## Testes
 - `test/unit/thought_timing_test.gd`: mínimo, crescimento com o texto e máximo.
 - `test/unit/thought_trigger_test.gd`: emite o texto, `once`, repetível e `delay`.
+- `test/unit/interaction_rules_test.gd`: mais próximo no chão, lista vazia e empate.

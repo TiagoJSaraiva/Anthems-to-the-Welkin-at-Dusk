@@ -27,14 +27,16 @@ var _transitioning: bool = false
 @onready var fade: ScreenFade = $ScreenFade
 @onready var debug_overlay: DebugOverlay = $DebugOverlay
 @onready var thought_display: ThoughtDisplay = $ThoughtDisplay
+@onready var interaction_prompt: InteractionPrompt = $InteractionPrompt
 @onready var _level_slot: Node3D = $LevelSlot
 
 
-## Começa com a tela preta, carrega a fase inicial e clareia.
+## Dá a câmera à tecla de interação, começa com a tela preta, carrega a fase inicial e clareia.
 func _ready() -> void:
 	if levels.is_empty() or player_scene == null:
 		push_warning("%s: LevelSequence sem fases ou sem player_scene." % get_path())
 		return
+	interaction_prompt.camera = camera
 	fade.set_black()
 	load_level(start_index)
 	await fade.fade_in()
@@ -47,13 +49,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Troca na hora a fase atual pela de índice `index` (dá a volta na lista), com um player novo no
-## início dela, e emite `level_loaded`. O pensamento da fase anterior sai da tela, e os da nova vão
-## para o `ThoughtDisplay`.
+## início dela, e emite `level_loaded`. O pensamento e a tecla de interação da fase anterior saem da
+## tela; os pensamentos da nova vão para o `ThoughtDisplay`, e o foco de interação do player, para
+## o `InteractionPrompt`.
 func load_level(index: int) -> void:
 	if current_level != null:
 		_level_slot.remove_child(current_level)
 		current_level.queue_free()
 	thought_display.clear()
+	interaction_prompt.set_target(null)
 	current_index = wrapi(index, 0, levels.size())
 	current_level = levels[current_index].instantiate() as Level
 	_level_slot.add_child(current_level)
@@ -62,6 +66,7 @@ func load_level(index: int) -> void:
 	player.global_transform = current_level.get_player_start()
 	player.camera = camera
 	player.died.connect(_on_player_died)
+	player.interaction_focus_changed.connect(interaction_prompt.set_target)
 	current_level.exit_reached.connect(_on_level_exit_reached)
 	current_level.thought_requested.connect(thought_display.show_thought)
 	current_level.start(player)

@@ -1,10 +1,12 @@
 class_name Player
 extends CharacterBody3D
-## Player controlado pelo teclado: WASD (movimento), J (ataque) e K (escudo). Olha para
-## onde anda; golpe e escudo valem na direção em que está virado. Lê o input e orquestra os
-## componentes; as regras ficam neles e em `MovementRules`.
+## Player controlado pelo teclado: WASD (movimento), J (ataque), K (escudo) e E (interagir).
+## Olha para onde anda; golpe e escudo valem na direção em que está virado. Lê o input e orquestra
+## os componentes; as regras ficam neles e em `MovementRules`.
 
 signal died
+## O objeto em foco para interação mudou (`null`: nenhum ao alcance).
+signal interaction_focus_changed(interactable: Interactable)
 
 @export var config: PlayerConfig
 
@@ -22,9 +24,11 @@ var _needs_block_repress: bool = false
 @onready var guard: GuardComponent = $Guard
 @onready var sword: MeleeAttackComponent = $Sword
 @onready var hurt_box: HurtBox = $HurtBox
+@onready var interactor: Interactor = $Interactor
 
 
-## Liga as reações aos componentes. Sem `config` atribuído, avisa e usa os valores padrão.
+## Liga as reações aos componentes e repassa o foco da interação. Sem `config` atribuído, avisa e
+## usa os valores padrão.
 func _ready() -> void:
 	if config == null:
 		push_warning("%s: Player sem config; usando valores padrão." % get_path())
@@ -32,13 +36,16 @@ func _ready() -> void:
 	vulnerability.vulnerable_started.connect(_on_vulnerability_vulnerable_started)
 	guard.lowered.connect(_on_guard_lowered)
 	health.died.connect(_on_health_died)
+	interactor.focus_changed.connect(interaction_focus_changed.emit)
 
 
-## Vulnerável ou morto, só freia. Senão, atualiza escudo, ataque, olhar e movimento, nessa ordem.
+## Vulnerável ou morto, só freia. Senão, atualiza interação, escudo, ataque, olhar e movimento,
+## nessa ordem.
 func _physics_process(delta: float) -> void:
 	if not can_act():
 		locomotion.move(Vector3.ZERO, delta)
 		return
+	_update_interaction()
 	_update_guard()
 	_update_attack()
 	var direction: Vector3 = _input_direction()
@@ -49,6 +56,12 @@ func _physics_process(delta: float) -> void:
 ## Devolve se o player pode agir: vivo e fora da vulnerabilidade.
 func can_act() -> bool:
 	return not health.is_dead() and not vulnerability.is_vulnerable()
+
+
+## Interage com o objeto em foco ao apertar o botão.
+func _update_interaction() -> void:
+	if Input.is_action_just_pressed("interact"):
+		interactor.try_interact()
 
 
 ## Ergue o escudo com o botão segurado, fora de um ataque; abaixa ao soltar.
@@ -116,9 +129,10 @@ func _on_guard_lowered(reason: int, after_perfect_parry: bool) -> void:
 		_needs_block_repress = true
 
 
-## Ao morrer, para de lutar, deixa de receber golpes e emite `died`.
+## Ao morrer, para de lutar e de interagir, deixa de receber golpes e emite `died`.
 func _on_health_died() -> void:
 	sword.cancel()
 	guard.lower(GuardModel.LowerReason.INTERRUPTED)
 	hurt_box.set_deferred("monitorable", false)
+	interactor.set_active(false)
 	died.emit()
