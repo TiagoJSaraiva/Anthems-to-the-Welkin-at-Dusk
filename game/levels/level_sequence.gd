@@ -47,7 +47,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Troca na hora a fase atual pela de índice `index` (dá a volta na lista), com um player novo no
-## início dela, e emite `level_loaded`. O pensamento da fase anterior sai da tela.
+## início dela, e emite `level_loaded`. O pensamento da fase anterior sai da tela, e os da nova vão
+## para o `ThoughtDisplay`.
 func load_level(index: int) -> void:
 	if current_level != null:
 		_level_slot.remove_child(current_level)
@@ -62,6 +63,7 @@ func load_level(index: int) -> void:
 	player.camera = camera
 	player.died.connect(_on_player_died)
 	current_level.exit_reached.connect(_on_level_exit_reached)
+	current_level.thought_requested.connect(thought_display.show_thought)
 	current_level.start(player)
 	camera.frame(current_level.view_bounds)
 	debug_overlay.player = player

@@ -47,7 +47,8 @@ _Nenhum._
 Formato: `emissor.sinal` → `receptor._handler` — propósito. Sinais internos de cada sistema estão nas notas de `docs/sistemas/`.
 - `Player.died` → `LevelSequence._on_player_died` — acalma os inimigos e recarrega a fase após `restart_delay` (na arena de teste, `Arena._on_player_died`).
 - `Level.exit_reached` → `LevelSequence._on_level_exit_reached` — troca para a próxima fase com escurecimento.
-- `Encounter.all_enemies_died` → `Level._on_encounter_all_enemies_died` — abre a saída da fase.
+- `Encounter.all_enemies_died` → `Level._on_encounter_all_enemies_died` — abre a saída da fase e dispara o marco de pensamento `encounter_cleared`.
+- `Level.thought_requested` → `ThoughtDisplay.show_thought` — mostra um pensamento pedido por um `ThoughtTrigger` da fase (ligado pela `LevelSequence`).
 - `Enemy.died` → `Encounter._on_enemy_died` — contagem de vivos.
 - `HurtBox.hit_received` → `Enemy._on_hurt_box_hit_received` — inimigo atingido fora de combate fica agressivo contra quem bateu.
 

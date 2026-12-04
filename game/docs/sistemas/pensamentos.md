@@ -2,13 +2,22 @@
 
 ## Propósito
 Dar voz ao player: frases curtas que aparecem na tela, centralizadas na horizontal e um pouco
-abaixo do meio, sem pausar o jogo.
+abaixo do meio, sem pausar o jogo. Disparadas por marcos da fase ou ao entrar num lugar.
 
 ## Componentes
 - `ui/thought/thought_display.tscn` + `ui/thought/thought_display.gd` (`ThoughtDisplay`,
   CanvasLayer na camada 5: acima do filtro de tela, abaixo do `ScreenFade`): `show_thought(text)`
   mostra o texto com fade e `clear()` o tira na hora. Instanciado na `LevelSequence`.
 - `components/thought/thought_timing.gd` (`ThoughtTiming`): regra pura do tempo de leitura.
+- `components/thought/thought_trigger.gd` (`ThoughtTrigger`, Node): um pensamento (`text`) e quando
+  ele vale (`milestone`, `once`, `delay`). `fire()` emite `thought_requested(text)`. Entra no grupo
+  `thought_triggers`.
+- `components/thought/thought_zone.tscn` + `components/thought/thought_zone.gd` (`ThoughtZone`,
+  Area3D com máscara `player`): dispara o `ThoughtTrigger` filho quando o player entra. Na fase,
+  ligue "Editable Children" para editar o texto e o formato.
+- `levels/level.gd` (`Level`): junta os `ThoughtTrigger` que estão dentro da fase, repassa os
+  pedidos deles em `thought_requested` e dispara os marcados com um marco.
+- `levels/level_sequence.gd` (`LevelSequence`): liga `Level.thought_requested` ao `ThoughtDisplay`.
 
 ## Regras
 - O texto fica entre 60% e 68% da altura da tela e entre 15% e 85% da largura, com quebra de
@@ -18,9 +27,18 @@ abaixo do meio, sem pausar o jogo.
   entre `min_hold_time` (2 s) e `max_hold_time` (7 s). Todos `@export` do `ThoughtDisplay`.
 - Sem fila: um pensamento novo substitui o atual na hora.
 - A troca de fase tira o pensamento da tela.
+- **Marcos da fase** (`milestone` do `ThoughtTrigger`): `level_started` (a fase começou; use
+  `delay` para passar o clarear da tela, 0,4 s) e `encounter_cleared` (o último inimigo morreu).
+  Uma fase sem inimigos não chega a `encounter_cleared`.
+- **Zona:** pensa quando o player entra na área.
+- `once` (padrão): cada gatilho pensa uma vez por carga da fase. Morrer recarrega a fase, e os
+  pensamentos dela voltam a valer.
 
 ## Sinais
-Nenhum.
+- `ThoughtTrigger.thought_requested` → `Level.thought_requested` (repasse) →
+  `ThoughtDisplay.show_thought`, ligado pela `LevelSequence` a cada fase carregada.
+- `ThoughtZone.body_entered` → `ThoughtZone._on_body_entered` → `ThoughtTrigger.fire()`.
 
 ## Testes
 - `test/unit/thought_timing_test.gd`: mínimo, crescimento com o texto e máximo.
+- `test/unit/thought_trigger_test.gd`: emite o texto, `once`, repetível e `delay`.

@@ -7,7 +7,7 @@ fase escurece e clareia a tela. Decisão 0017.
 
 ## Componentes
 - `levels/level_sequence.gd` + `.tscn` (`LevelSequence`, cena do jogo, aberta pelo menu; decisão 0021): carrega as fases da lista `levels` em ordem, cria o player no início de cada uma, enquadra a `FixedCamera` em `view_bounds` da fase e liga o painel de debug. Trata o F5 (reaparecer os inimigos da fase atual).
-- `levels/level.gd` (`Level`): raiz de cada fase. `start(player)` dá o alvo ao encontro e spawna; `get_player_start()`; `respawn_enemies()`; `calm()`. Abre a saída quando o encontro emite `all_enemies_died` (ou na hora, se não houver inimigos).
+- `levels/level.gd` (`Level`): raiz de cada fase. `start(player)` dá o alvo ao encontro e spawna; `get_player_start()`; `respawn_enemies()`; `calm()`. Abre a saída quando o encontro emite `all_enemies_died` (ou na hora, se não houver inimigos). Dispara os marcos de pensamento `level_started` e `encounter_cleared` e repassa os pedidos de pensamento da fase (ver `pensamentos.md`).
 - `levels/level_exit.gd` + `.tscn` (`LevelExit`): barreira vermelha translúcida (StaticBody3D na camada `world`) com `opening_width` metros ao longo de Z local e, logo depois dela em +X local, uma área que detecta só o player (máscara `player`). `open()` tira a barreira; com ela aberta, a entrada do player emite `player_entered`.
 - `ui/transition/screen_fade.gd` + `.tscn` (`ScreenFade`): CanvasLayer (camada 10) com um ColorRect preto; `fade_out()` e `fade_in()` podem ser aguardados (`fade_out_time` e `fade_in_time`, 0,4 s cada).
 - `levels/props/tree.tscn` e `rock.tscn`: props placeholder com colisão na camada `world` (barram corpos e flechas). Árvore: tronco (cilindro) e copa (esfera); pedra: caixa.
@@ -31,9 +31,10 @@ Os props foram espalhados por um gerador fora do projeto; daqui em diante, as ce
 - Inimigos sem navmesh: vão em linha reta e deslizam nos props (`move_and_slide`).
 
 ## Sinais
-- `Encounter.all_enemies_died` → `Level._on_encounter_all_enemies_died`: abre a saída.
+- `Encounter.all_enemies_died` → `Level._on_encounter_all_enemies_died`: abre a saída e dispara o marco de pensamento `encounter_cleared`.
 - `LevelExit.player_entered` → `Level._on_exit_player_entered` → `Level.exit_reached` → `LevelSequence._on_level_exit_reached`: próxima fase.
 - `Player.died` → `LevelSequence._on_player_died`: recarrega a fase atual.
+- `Level.thought_requested(text)` → `ThoughtDisplay.show_thought`: pensamento da fase (ligado pela `LevelSequence`).
 - `LevelSequence.level_loaded(index)`: fase carregada (para testes e, no futuro, HUD).
 
 ## Testes
