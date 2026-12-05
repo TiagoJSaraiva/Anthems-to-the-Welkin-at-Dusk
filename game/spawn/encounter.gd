@@ -13,6 +13,8 @@ signal all_enemies_died
 
 var _alive: Array[Enemy] = []
 var _aggro_radius: Dictionary[Enemy, float] = {}
+# Inimigos que estavam em combate no último `calm_all`, para `resume` devolver o alvo a eles.
+var _calmed: Array[Enemy] = []
 
 
 ## Deixa agressivo o inimigo parado cujo alvo entrou no raio de agressão do ponto dele.
@@ -45,6 +47,7 @@ func clear() -> void:
 			child.queue_free()
 	_alive.clear()
 	_aggro_radius.clear()
+	_calmed.clear()
 
 
 ## Remove tudo e spawna de novo (o reinício do encontro para testes de balanceamento).
@@ -53,11 +56,35 @@ func respawn_all() -> void:
 	spawn_all()
 
 
-## Faz todos os inimigos largarem o alvo e desliga a agressão por proximidade.
+## Faz todos os inimigos largarem o alvo e desliga a agressão por proximidade. Lembra quem estava
+## em combate, para `resume`.
 func calm_all() -> void:
 	target = null
+	_calmed.clear()
 	for enemy: Enemy in _alive:
+		if enemy.is_aggressive():
+			_calmed.append(enemy)
 		enemy.calm()
+
+
+## Volta a lutar contra `new_target` depois de `calm_all`: religa a agressão por proximidade e
+## devolve o alvo aos inimigos vivos que estavam em combate. Um inimigo atordoado só começa a lutar
+## quando o atordoamento acaba.
+func resume(new_target: Node3D) -> void:
+	target = new_target
+	for enemy: Enemy in _calmed:
+		if _alive.has(enemy):
+			enemy.aggro(target)
+	_calmed.clear()
+
+
+## Atordoa por `seconds` os inimigos vivos a até `radius` metros de `center`, no chão.
+func stun_within(center: Vector3, radius: float, seconds: float) -> void:
+	var positions: Array[Vector3] = []
+	for enemy: Enemy in _alive:
+		positions.append(enemy.global_position)
+	for index: int in RespawnRules.indices_within(center, positions, radius):
+		_alive[index].stun(seconds)
 
 
 ## Devolve quantos inimigos do encontro estão vivos.
@@ -90,5 +117,6 @@ func _spawn(point: SpawnPoint) -> void:
 func _on_enemy_died(enemy: Enemy) -> void:
 	_alive.erase(enemy)
 	_aggro_radius.erase(enemy)
+	_calmed.erase(enemy)
 	if _alive.is_empty():
 		all_enemies_died.emit()

@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Encontro de inimigos: spawna parado no lugar de cada ponto, fica agressivo pela proximidade do
-## alvo e reaparece.
+## alvo, reaparece, atordoa quem está perto e retoma a luta depois de acalmar.
 
 const HENCHMAN_SCENE: String = "res://enemies/henchman/henchman.tscn"
 const AGGRO_RADIUS: float = 5.0
@@ -64,3 +64,23 @@ func test_respawn_replaces_enemies() -> void:
 	assert_int(_encounter.get_alive_count()).is_equal(2)
 	assert_int(second.size()).is_equal(2)
 	assert_bool(second.has(first[0])).is_false()
+
+
+func test_stun_within_hits_only_enemies_in_radius() -> void:
+	_encounter.spawn_all()
+	_encounter.stun_within(Vector3(-8.0, 0.0, 0.0), 4.0, 2.0)
+	var enemies: Array[Enemy] = _enemies()
+	assert_bool(enemies[0].vulnerability.is_vulnerable()).is_true()
+	assert_bool(enemies[1].vulnerability.is_vulnerable()).is_false()
+
+
+func test_resume_gives_target_back_only_to_enemies_that_were_fighting() -> void:
+	_encounter.spawn_all()
+	var enemies: Array[Enemy] = _enemies()
+	enemies[0].aggro(_target)
+	_encounter.calm_all()
+	assert_bool(enemies[0].is_aggressive()).is_false()
+	_encounter.resume(_target)
+	assert_object(_encounter.target).is_same(_target)
+	assert_bool(enemies[0].is_aggressive()).is_true()
+	assert_bool(enemies[1].is_aggressive()).is_false()

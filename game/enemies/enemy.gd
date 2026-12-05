@@ -34,6 +34,11 @@ func calm() -> void:
 	brain.calm()
 
 
+## Deixa o inimigo atordoado (vulnerável) por pelo menos `seconds`.
+func stun(seconds: float) -> void:
+	vulnerability.stun(seconds)
+
+
 ## Devolve se o inimigo está em combate.
 func is_aggressive() -> bool:
 	return brain.is_aggressive()
