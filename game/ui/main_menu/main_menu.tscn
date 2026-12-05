@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://levels/level_sequence.tscn" id="2_game"]
+[ext_resource type="PackedScene" path="res://ui/settings/settings_menu.tscn" id="3_settings"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -32,6 +33,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Items" type="VBoxContainer" parent="Center"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 24
 
@@ -55,6 +57,14 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 32
 text = "Play"
 
+[node name="ConfigButton" type="Button" parent="Center/Items"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Config"
+
 [node name="QuitButton" type="Button" parent="Center/Items"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 64)
@@ -62,3 +72,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 32
 text = "Quit"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
+unique_name_in_owner = true
+layout_mode = 1

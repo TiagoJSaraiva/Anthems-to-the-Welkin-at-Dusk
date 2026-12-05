@@ -23,7 +23,8 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 ```
 
 ## Cenas principais
-- `ui/main_menu/main_menu.tscn` (**Main Scene**, decisão 0021) → `MainMenu` (Control, `main_menu.gd`) → `Background`, `Center/Items` com `%Title`, `%PlayButton` e `%QuitButton`. "Play" troca a cena pela `LevelSequence`; "Quit" fecha o jogo. Sem filtro de tela. Ver `sistemas/menu.md`.
+- `ui/main_menu/main_menu.tscn` (**Main Scene**, decisão 0021) → `MainMenu` (Control, `main_menu.gd`) → `Background`, `Center/Items` com `%Title`, `%PlayButton`, `%ConfigButton` e `%QuitButton`, e `%SettingsMenu`. "Play" troca a cena pela `LevelSequence`; "Config" abre as configurações; "Quit" fecha o jogo.
+- `ui/settings/settings_menu.tscn` → `SettingsMenu` (Control) → `Background`, `Center/Items` com `%Volumes`, `%Controls` e `%BackButton`: volumes e lista de controles. Sem filtro de tela. Ver `sistemas/menu.md`.
 - `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ThoughtDisplay`, `InteractionPrompt`, `ScreenFade`, `DeathScreen`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e, quando o player morre, mostra a tela de morte e o revive no lugar. Ver `sistemas/fases.md`.
 - `levels/level_01.tscn`, `level_02.tscn`, `level_03.tscn` → `Level` (Node3D, `level.gd`) → `WorldEnvironment`, `Sun`, `Ground` (chão 44×24 m e o caminho), `Walls`, `Props` (instâncias de `levels/props/tree.tscn` e `rock.tscn`), `Encounter` com `SpawnPoint`s, `PlayerStart` (Marker3D) e `Exit` (`LevelExit`).
 - `levels/level_exit.tscn` → `LevelExit` (Node3D) → `Barrier` (StaticBody3D, camada `world`) e `Trigger` (Area3D, máscara `player`).

@@ -39,8 +39,10 @@ var _busy: bool = false
 @onready var _level_slot: Node3D = $LevelSlot
 
 
-## Dá a câmera à tecla de interação, começa com a tela preta, carrega a fase inicial e clareia.
+## Aplica as configurações gravadas (o jogo também abre direto por esta cena), dá a câmera à
+## tecla de interação, começa com a tela preta, carrega a fase inicial e clareia.
 func _ready() -> void:
+	GameSettings.load_from().apply()
 	if levels.is_empty() or player_scene == null:
 		push_warning("%s: LevelSequence sem fases ou sem player_scene." % get_path())
 		return
