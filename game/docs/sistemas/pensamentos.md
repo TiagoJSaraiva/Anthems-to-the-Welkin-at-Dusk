@@ -46,11 +46,13 @@ examinar um objeto com a tecla de interação (E).
   `delay` para passar o clarear da tela, 0,4 s) e `encounter_cleared` (o último inimigo morreu).
   Uma fase sem inimigos não chega a `encounter_cleared`.
 - **Zona:** pensa quando o player entra na área.
-- `once` (padrão): cada gatilho pensa uma vez por carga da fase. Morrer recarrega a fase, e os
-  pensamentos dela voltam a valer.
+- `once` (padrão): cada gatilho pensa uma vez por carga da fase. Morrer não recarrega a fase
+  (respawn no lugar), então os pensamentos já vistos não voltam; um save guarda quais já
+  dispararam, e eles não se repetem ao carregar. Entrar de novo na fase (depois da última, a
+  sequência volta à primeira) os faz valer outra vez.
 - **Interação:** o alcance é a soma das áreas (esfera de 0,8 m no player, 1,5 m no marco de
   pedra). Com vários objetos ao alcance, o foco fica no mais próximo no chão. A tecla vale só com o
-  player podendo agir (vivo e fora da vulnerabilidade). O marco de pedra pode ser examinado de
+  player podendo agir (vivo, de pé e fora da vulnerabilidade). O marco de pedra pode ser examinado de
   novo.
 
 ## Conteúdo de validação (fase 1)
