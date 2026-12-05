@@ -15,6 +15,7 @@ Regras puras (`RefCounted`, testáveis sem cena) envoltas por componentes-nó fi
 | `melee_attack/AttackCycle` | `melee_attack/MeleeAttackComponent` | Fases do ataque e intervalo; liga a HitBox só na fase de golpe |
 | `hit/HitResolver`, `hit/CombatGeometry` | `hit/HurtBox`, `hit/HitBox` | Resultado do golpe e onde cada efeito é aplicado |
 | `knockback/KnockbackRules` | `knockback/KnockbackComponent` | Empurrão de quem é atingido; o movimento fica com `LocomotionComponent.push` |
+| — | `recovery/RecoveryComponent` | Volta do chão depois de reviver: deitado até `stand_up()`, levanta em `stand_up_time` (2 s) e emite `stood_up` |
 
 Dados: `AttackData` (efeitos, defesa possível, fases e ritmo) e os `*Config`, todos `Resource` editáveis no inspetor.
 
@@ -39,6 +40,7 @@ Dados: `AttackData` (efeitos, defesa possível, fases e ritmo) e os `*Config`, t
 - Depois de o escudo **quebrar ou ser interrompido**, só ergue de novo apertando o K outra vez (segurar não reergue sozinho), para o parry perfeito não acontecer sem intenção.
 - **Vulnerável** (`player_vulnerability.tres`, 0,6 s): não age; o ataque é cancelado e o escudo abaixado.
 - **Morte**: para de lutar, a HurtBox deixa de receber golpes e o player emite `died`; a `LevelSequence` acalma os inimigos e recarrega a fase depois de `restart_delay` (1 s; na arena de teste, 1,5 s).
+- **Reviver** (`revive`): vida cheia e medidor zerado, deitado onde morreu (`RecoveryComponent`); não age, não recebe golpes e não interage até `stand_up` terminar, quando emite `stood_up`.
 - Visual provisório (`CombatVisual`): escudo visível quando erguido, arco branco na fase de golpe, corpo laranja no preparo, amarelo quando vulnerável e cinza morto (o mesmo para os inimigos).
 
 ## Sinais

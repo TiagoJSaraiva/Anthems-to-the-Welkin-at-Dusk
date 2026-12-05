@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## os componentes; as regras ficam neles e em `MovementRules`.
 
 signal died
+## Terminou de levantar do chão depois de `revive` e `stand_up`.
+signal stood_up
 ## O objeto em foco para interação mudou (`null`: nenhum ao alcance).
 signal interaction_focus_changed(interactable: Interactable)
 
@@ -25,6 +27,7 @@ var _needs_block_repress: bool = false
 @onready var sword: MeleeAttackComponent = $Sword
 @onready var hurt_box: HurtBox = $HurtBox
 @onready var interactor: Interactor = $Interactor
+@onready var recovery: RecoveryComponent = $Recovery
 
 
 ## Liga as reações aos componentes e repassa o foco da interação. Sem `config` atribuído, avisa e
@@ -36,11 +39,12 @@ func _ready() -> void:
 	vulnerability.vulnerable_started.connect(_on_vulnerability_vulnerable_started)
 	guard.lowered.connect(_on_guard_lowered)
 	health.died.connect(_on_health_died)
+	recovery.stood_up.connect(_on_recovery_stood_up)
 	interactor.focus_changed.connect(interaction_focus_changed.emit)
 
 
-## Vulnerável ou morto, só freia. Senão, atualiza interação, escudo, ataque, olhar e movimento,
-## nessa ordem.
+## Vulnerável, morto ou no chão, só freia. Senão, atualiza interação, escudo, ataque, olhar e
+## movimento, nessa ordem.
 func _physics_process(delta: float) -> void:
 	if not can_act():
 		locomotion.move(Vector3.ZERO, delta)
@@ -53,9 +57,23 @@ func _physics_process(delta: float) -> void:
 	_update_movement(direction, delta)
 
 
-## Devolve se o player pode agir: vivo e fora da vulnerabilidade.
+## Devolve se o player pode agir: vivo, de pé e fora da vulnerabilidade.
 func can_act() -> bool:
-	return not health.is_dead() and not vulnerability.is_vulnerable()
+	return not health.is_dead() and not vulnerability.is_vulnerable() and not recovery.is_down()
+
+
+## Volta à vida deitado no chão, onde está: vida cheia e medidor de vulnerabilidade zerado. Fica
+## sem agir, sem receber golpes e sem interagir até `stand_up` terminar.
+func revive() -> void:
+	health.reset()
+	vulnerability.reset()
+	velocity = Vector3.ZERO
+	recovery.lie_down()
+
+
+## Levanta do chão depois de `revive`; emite `stood_up` ao terminar.
+func stand_up() -> void:
+	recovery.stand_up()
 
 
 ## Interage com o objeto em foco ao apertar o botão.
@@ -136,3 +154,10 @@ func _on_health_died() -> void:
 	hurt_box.set_deferred("monitorable", false)
 	interactor.set_active(false)
 	died.emit()
+
+
+## De pé de novo: volta a receber golpes e a interagir e avisa com `stood_up`.
+func _on_recovery_stood_up() -> void:
+	hurt_box.set_deferred("monitorable", true)
+	interactor.set_active(true)
+	stood_up.emit()

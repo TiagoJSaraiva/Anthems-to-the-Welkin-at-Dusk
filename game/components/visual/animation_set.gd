@@ -23,6 +23,10 @@ extends Resource
 @export var aim: StringName = &"2H_Ranged_Aiming"
 ## Logo depois de soltar o tiro.
 @export var shoot: StringName = &"2H_Ranged_Shoot"
+## Deitado no chão depois de reviver.
+@export var lie: StringName = &"Lie_Idle"
+## Levantando do chão; esticado ou comprimido para durar o levantar.
+@export var stand_up: StringName = &"Lie_StandUp"
 
 @export_group("Locomoção")
 ## Abaixo desta velocidade (m/s), o personagem está parado.
@@ -58,10 +62,12 @@ func clip_name(clip: AnimationRules.Clip) -> StringName:
 		AnimationRules.Clip.DEATH: death,
 		AnimationRules.Clip.AIM: aim,
 		AnimationRules.Clip.SHOOT: shoot,
+		AnimationRules.Clip.LIE: lie,
+		AnimationRules.Clip.STAND_UP: stand_up,
 	}
 	return names.get(clip, idle)
 
 
-## Devolve os clipes que repetem enquanto a situação dura (locomoção e guarda).
+## Devolve os clipes que repetem enquanto a situação dura (locomoção, guarda e deitado).
 func looping_clips() -> Array[StringName]:
-	return [idle, walk, walk_backward, run, strafe_left, strafe_right, guard]
+	return [idle, walk, walk_backward, run, strafe_left, strafe_right, guard, lie]

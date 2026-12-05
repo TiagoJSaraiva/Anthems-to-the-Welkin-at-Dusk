@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://dku6s7tyi1xgr" path="res://components/visual/model_loadout.gd" id="17_loadout"]
 [ext_resource type="Script" uid="uid://22hgt0aog2j6" path="res://components/knockback/knockback_component.gd" id="95_knockback"]
 [ext_resource type="Script" path="res://components/interaction/interactor.gd" id="96_interactor"]
+[ext_resource type="Script" path="res://components/recovery/recovery_component.gd" id="97_recovery"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
@@ -119,7 +120,7 @@ guard = NodePath("../Guard")
 attack = NodePath("../Sword")
 health = NodePath("../Health")
 
-[node name="Animator" type="Node" parent="." unique_id=1826018849 node_paths=PackedStringArray("animation_player", "body", "health", "vulnerability", "guard", "attack", "hurt_box")]
+[node name="Animator" type="Node" parent="." unique_id=1826018849 node_paths=PackedStringArray("animation_player", "body", "health", "vulnerability", "guard", "attack", "hurt_box", "recovery")]
 script = ExtResource("15_animator")
 animation_player = NodePath("../Visual/Knight/AnimationPlayer")
 animations = ExtResource("16_animations")
@@ -129,6 +130,7 @@ vulnerability = NodePath("../Vulnerability")
 guard = NodePath("../Guard")
 attack = NodePath("../Sword")
 hurt_box = NodePath("../HurtBox")
+recovery = NodePath("../Recovery")
 
 [node name="Loadout" type="Node" parent="." unique_id=619963196 node_paths=PackedStringArray("model")]
 script = ExtResource("17_loadout")
@@ -149,3 +151,6 @@ script = ExtResource("96_interactor")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Interactor"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("SphereShape3D_reach")
+
+[node name="Recovery" type="Node" parent="."]
+script = ExtResource("97_recovery")

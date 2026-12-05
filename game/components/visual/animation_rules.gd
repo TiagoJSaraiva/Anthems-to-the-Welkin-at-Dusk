@@ -16,15 +16,22 @@ enum Clip {
 	DEATH,
 	AIM,
 	SHOOT,
+	LIE,
+	STAND_UP,
 }
 
 
-## Devolve o clipe do corpo inteiro (a camada de baixo), nesta prioridade: morte, atordoado, golpe,
-## puxada, tiro e, por fim, a locomoção. Com a guarda erguida e parado, devolve a guarda (defesa
-## ou erguida); em movimento, a locomoção, e a guarda vai para a camada de cima (`has_overlay`).
+## Devolve o clipe do corpo inteiro (a camada de baixo), nesta prioridade: morte, deitado,
+## levantando, atordoado, golpe, puxada, tiro e, por fim, a locomoção. Com a guarda erguida e
+## parado, devolve a guarda (defesa ou erguida); em movimento, a locomoção, e a guarda vai para a
+## camada de cima (`has_overlay`).
 static func pick(state: AnimationState, animations: AnimationSet) -> Clip:
 	if state.dead:
 		return Clip.DEATH
+	if state.lying:
+		return Clip.LIE
+	if state.standing_up:
+		return Clip.STAND_UP
 	if state.staggered:
 		return Clip.STAGGER
 	if state.attacking:
@@ -40,9 +47,11 @@ static func pick(state: AnimationState, animations: AnimationSet) -> Clip:
 
 
 ## Devolve se a parte de cima toca a guarda por cima da camada de baixo: guarda erguida e nada de
-## prioridade maior (morte, atordoado, golpe, puxada, tiro).
+## prioridade maior (morte, no chão, atordoado, golpe, puxada, tiro).
 static func has_overlay(state: AnimationState) -> bool:
-	if state.dead or state.staggered or state.attacking:
+	if state.dead or state.lying or state.standing_up:
+		return false
+	if state.staggered or state.attacking:
 		return false
 	if state.drawing or state.recently_shot:
 		return false
@@ -74,8 +83,8 @@ static func locomotion_clip(velocity: Vector3, facing: Vector3, animations: Anim
 
 
 ## Devolve a velocidade de reprodução de `clip`, cujo comprimento é `clip_length` segundos: o
-## golpe e a puxada duram o mesmo que o ataque e a puxada do jogo; a locomoção acompanha a
-## velocidade real; os demais tocam na velocidade normal.
+## golpe, a puxada e o levantar duram o mesmo que o ataque, a puxada e o levantar do jogo; a
+## locomoção acompanha a velocidade real; os demais tocam na velocidade normal.
 static func playback_speed(
 	clip: Clip, state: AnimationState, animations: AnimationSet, clip_length: float
 ) -> float:
@@ -85,6 +94,8 @@ static func playback_speed(
 			return _fit(clip_length, state.attack_duration)
 		Clip.AIM:
 			return _fit(clip_length, state.draw_duration)
+		Clip.STAND_UP:
+			return _fit(clip_length, state.stand_up_duration)
 		Clip.WALK, Clip.WALK_BACKWARD:
 			return speed / animations.walk_reference_speed
 		Clip.RUN, Clip.STRAFE_LEFT, Clip.STRAFE_RIGHT:

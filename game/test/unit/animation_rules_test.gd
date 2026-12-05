@@ -41,6 +41,21 @@ func test_stagger_wins_over_attack_and_guard() -> void:
 	assert_int(_pick(state)).is_equal(AnimationRules.Clip.STAGGER)
 
 
+func test_lying_and_standing_up_win_over_stagger_and_guard() -> void:
+	var state: AnimationState = _state(FACING * 5.0)
+	state.lying = true
+	state.staggered = true
+	state.guarding = true
+	assert_int(_pick(state)).is_equal(AnimationRules.Clip.LIE)
+	assert_bool(AnimationRules.has_overlay(state)).is_false()
+	state.lying = false
+	state.standing_up = true
+	assert_int(_pick(state)).is_equal(AnimationRules.Clip.STAND_UP)
+	assert_bool(AnimationRules.has_overlay(state)).is_false()
+	state.dead = true
+	assert_int(_pick(state)).is_equal(AnimationRules.Clip.DEATH)
+
+
 func test_attack_wins_over_movement() -> void:
 	var state: AnimationState = _state(FACING * 5.0)
 	state.attacking = true
@@ -124,6 +139,15 @@ func test_aim_clip_is_fitted_to_draw_duration() -> void:
 		AnimationRules.Clip.AIM, state, _animations(), 1.0
 	)
 	assert_float(speed).is_equal_approx(0.5, 0.001)
+
+
+func test_stand_up_clip_is_fitted_to_stand_up_duration() -> void:
+	var state: AnimationState = _state()
+	state.stand_up_duration = 2.0
+	var speed: float = AnimationRules.playback_speed(
+		AnimationRules.Clip.STAND_UP, state, _animations(), 2.4
+	)
+	assert_float(speed).is_equal_approx(1.2, 0.001)
 
 
 func test_locomotion_speed_follows_real_speed() -> void:

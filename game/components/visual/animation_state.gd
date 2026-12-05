@@ -5,6 +5,12 @@ extends RefCounted
 
 var dead: bool = false
 var staggered: bool = false
+## Deitada no chão depois de reviver, esperando para levantar.
+var lying: bool = false
+## Levantando do chão.
+var standing_up: bool = false
+## Duração total de levantar, em segundos.
+var stand_up_duration: float = 0.0
 var attacking: bool = false
 ## Duração total do ataque em curso, em segundos.
 var attack_duration: float = 0.0

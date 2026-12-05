@@ -29,6 +29,8 @@ const OVERLAY_CLIPS: Array[AnimationRules.Clip] = [
 @export var hurt_box: HurtBox
 ## Para os clipes de puxar e soltar o tiro.
 @export var ranged_state: RangedAttackState
+## Para os clipes de deitado e de levantar depois de reviver.
+@export var recovery: RecoveryComponent
 
 var _tree: AnimationTree
 var _current_clip: int = -1
@@ -106,6 +108,11 @@ func _read_state() -> AnimationState:
 	state.facing = CombatGeometry.forward_of(body)
 	state.dead = health != null and health.is_dead()
 	state.staggered = vulnerability != null and vulnerability.is_vulnerable()
+	if recovery != null:
+		var phase: RecoveryComponent.Phase = recovery.get_phase()
+		state.lying = phase == RecoveryComponent.Phase.LYING
+		state.standing_up = phase == RecoveryComponent.Phase.STANDING_UP
+		state.stand_up_duration = recovery.stand_up_time
 	if attack != null and attack.is_attacking():
 		state.attacking = true
 		state.attack_duration = attack.data.get_duration()
