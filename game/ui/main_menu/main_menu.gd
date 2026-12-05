@@ -1,31 +1,54 @@
 class_name MainMenu
 extends Control
-## Menu inicial: título, "Play" (começa o jogo), "Config" (configurações) e "Quit" (fecha). É uma
-## cena à parte, sem o filtro de tela do jogo. Ao abrir, aplica as configurações gravadas.
+## Menu inicial: título, "Continue" (só com um save válido: carrega o jogo salvo), "New Game"
+## (começa do zero, sem apagar o save), "Config" (configurações) e "Quit" (fecha). É uma cena à
+## parte, sem o filtro de tela do jogo. Ao abrir, aplica as configurações gravadas.
 
-## Cena carregada ao apertar "Play".
+## Cena do jogo (`LevelSequence`), carregada por "Continue" e "New Game".
 @export var game_scene: PackedScene
 
-@onready var play_button: Button = %PlayButton
+## De onde "Continue" lê o save (outro caminho nos testes); atribua antes de a cena entrar na
+## árvore.
+var save_path: String = SaveStore.PATH
+
+var _save: SaveData
+
+@onready var continue_button: Button = %ContinueButton
+@onready var new_game_button: Button = %NewGameButton
 @onready var config_button: Button = %ConfigButton
 @onready var quit_button: Button = %QuitButton
 @onready var settings_menu: SettingsMenu = %SettingsMenu
 @onready var _items: Control = %Items
 
 
-## Aplica as configurações gravadas, liga os botões e põe o foco em "Play", para jogar também
-## pelo teclado.
+## Aplica as configurações gravadas, lê o save (sem ele, ou inválido, esconde "Continue"), liga
+## os botões e põe o foco no primeiro deles, para jogar também pelo teclado.
 func _ready() -> void:
 	GameSettings.load_from().apply()
-	play_button.pressed.connect(_on_play_button_pressed)
+	_save = SaveStore.read(save_path)
+	continue_button.visible = _save != null
+	continue_button.pressed.connect(_on_continue_button_pressed)
+	new_game_button.pressed.connect(_on_new_game_button_pressed)
 	config_button.pressed.connect(_on_config_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
 	settings_menu.closed.connect(_on_settings_menu_closed)
-	play_button.grab_focus()
+	_first_button().grab_focus()
 
 
-## Troca o menu pela cena do jogo (`game_scene`).
-func _on_play_button_pressed() -> void:
+## Devolve o primeiro botão do menu: "Continue" se houver save, senão "New Game".
+func _first_button() -> Button:
+	return continue_button if continue_button.visible else new_game_button
+
+
+## Troca o menu pela cena do jogo, entregando o save a ela antes de ela entrar na árvore.
+func _on_continue_button_pressed() -> void:
+	var game: LevelSequence = game_scene.instantiate() as LevelSequence
+	game.pending_save = _save
+	get_tree().change_scene_to_node(game)
+
+
+## Troca o menu pela cena do jogo, do zero; o save continua gravado até o próximo "Save".
+func _on_new_game_button_pressed() -> void:
 	get_tree().change_scene_to_packed(game_scene)
 
 
