@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cover"]
+albedo_color = Color(0.36, 0.16, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover"]
+material = SubResource("StandardMaterial3D_cover")
+size = Vector3(0.5, 0.12, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pages"]
+albedo_color = Color(0.86, 0.8, 0.66, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pages"]
+material = SubResource("StandardMaterial3D_pages")
+size = Vector3(0.46, 0.1, 0.68)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_clasp"]
+albedo_color = Color(0.72, 0.58, 0.28, 1)
+metallic = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_clasp"]
+material = SubResource("StandardMaterial3D_clasp")
+size = Vector3(0.08, 0.13, 0.12)
+
+[node name="Hymnal" type="Node3D"]
+
+[node name="Cover" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_cover")
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0, 0)
+mesh = SubResource("BoxMesh_pages")
+
+[node name="Clasp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26, 0, 0)
+mesh = SubResource("BoxMesh_clasp")

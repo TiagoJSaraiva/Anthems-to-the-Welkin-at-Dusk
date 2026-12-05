@@ -15,6 +15,8 @@ Organização por feature: cada cena fica junto do seu script e dos recursos exc
   <nome>.tscn
   <nome>.gd
 filters/            filtro de tela (shaders de pós-processamento e seus materiais)
+inventory/          dados dos itens (ItemData) e os itens provisórios
+save/               save do jogo (dados e gravação em JSON)
 components/         componentes reutilizados por mais de uma feature (ex.: health_component)
 assets/             arte, áudio e fontes compartilhados (assets/kaykit: personagens e armas, CC0)
 autoload/           singletons (cada um com decisão registrada)
@@ -25,7 +27,7 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 ## Cenas principais
 - `ui/main_menu/main_menu.tscn` (**Main Scene**, decisão 0021) → `MainMenu` (Control, `main_menu.gd`) → `Background`, `Center/Items` com `%Title`, `%ContinueButton`, `%NewGameButton`, `%ConfigButton` e `%QuitButton`, e `%SettingsMenu`. "Continue" (só com save) abre a `LevelSequence` com o save; "New Game" abre do zero; "Config" abre as configurações; "Quit" fecha o jogo.
 - `ui/settings/settings_menu.tscn` → `SettingsMenu` (Control) → `Background`, `Center/Items` com `%Volumes`, `%Controls` e `%BackButton`: volumes e lista de controles. Sem filtro de tela. Ver `sistemas/menu.md`.
-- `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ThoughtDisplay`, `InteractionPrompt`, `ScreenFade`, `DeathScreen`, `PauseMenu`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e, quando o player morre, mostra a tela de morte e o revive no lugar. Ver `sistemas/fases.md`.
+- `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ThoughtDisplay`, `InteractionPrompt`, `ScreenFade`, `DeathScreen`, `PauseMenu`, `InventoryMenu`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e, quando o player morre, mostra a tela de morte e o revive no lugar. Ver `sistemas/fases.md`.
 - `levels/level_01.tscn`, `level_02.tscn`, `level_03.tscn` → `Level` (Node3D, `level.gd`) → `WorldEnvironment`, `Sun`, `Ground` (chão 44×24 m e o caminho), `Walls`, `Props` (instâncias de `levels/props/tree.tscn` e `rock.tscn`), `Encounter` com `SpawnPoint`s, `PlayerStart` (Marker3D) e `Exit` (`LevelExit`).
 - `levels/level_exit.tscn` → `LevelExit` (Node3D) → `Barrier` (StaticBody3D, camada `world`) e `Trigger` (Area3D, máscara `player`).
 - `filters/screen_filter.tscn` → `ScreenFilter` (CanvasLayer, camada -1: sobre o 3D e abaixo de toda UI) → `Dither` (ColorRect), `BackBufferCopy` e `OldFilm` (ColorRect): dithering pixelado em tons de cinza com realce vermelho e, por cima, filme antigo. Ver `sistemas/filtro-de-tela.md`.
@@ -34,6 +36,7 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 - `levels/props/inspectable.tscn` → `Inspectable` (Node3D) → `Body` (StaticBody3D, camada `world`), `Interactable` (Area3D, camada `interactables`) e `ThoughtTrigger`: objeto que o player examina com E.
 - `ui/transition/screen_fade.tscn` → `ScreenFade` (CanvasLayer, camada 10) → `Cover` (ColorRect preto).
 - `ui/pause_menu/pause_menu.tscn` → `PauseMenu` (CanvasLayer, camada 20, roda com o jogo pausado) → `%Root` com `Background`, `Center` (`%MainItems` e `%ConfirmQuit`) e `%SettingsMenu`. Ver `sistemas/menu.md`.
+- `ui/inventory/inventory_menu.tscn` → `InventoryMenu` (CanvasLayer, camada 20, roda com o jogo pausado) → `%Root` com `%ItemList` e, à direita, um `SubViewport` de mundo próprio com `%Pivot`, `%ItemName` e `%ItemDescription`. Ver `sistemas/inventario.md`.
 - `ui/death_screen/death_screen.tscn` → `DeathScreen` (CanvasLayer, camada 11) → `Cover` (ColorRect preto) e `Text` (Label): tela de morte com a frase de `DeathTexts`.
 - `arena/arena.tscn` (cena de teste) → `Arena` (Node3D, `arena.gd`) → `WorldEnvironment` e `Sun`; `Floor` (40×40 m); `Walls`; `Player`; `FixedCamera` (enquadra os 40×40 m de `view_bounds`); `Encounter` com cinco `SpawnPoint` (três capangas, dois ladrões); `ScreenFilter`; `DebugOverlay`. Trata o F5 e reinicia a arena quando o player morre.
 - `enemies/henchman/henchman.tscn` e `enemies/thief/thief.tscn` → `Enemy` (CharacterBody3D flutuante, `enemy.gd`) → os mesmos componentes do player, inclusive o `Knockback` (o ataque é `Sword` ou `Dagger`), `CombatVisual`, `DebugLabel` e `Brain` (`HenchmanBrain` ou `ThiefBrain`) com os estados como filhos. O `Visual` tem o modelo KayKit (`Barbarian` com a espada avulsa, ou `Rogue` com besta e faca), e há também `Animator` e `Loadout`. O ladrão tem ainda `Muzzle` (saída da flecha).
@@ -70,7 +73,8 @@ Formato: `emissor.sinal` → `receptor._handler` — propósito. Sinais internos
 | `attack` | J (tecla física) | Golpe na direção em que o player olha |
 | `block` | K (tecla física, segurar) | Erguer o escudo |
 | `interact` | E (tecla física) | Examinar/usar o objeto em foco |
-| `pause` | Esc (tecla física) | Abre e fecha a pausa (dentro dela, fecha o que estiver por cima) |
+| `pause` | Esc (tecla física) | Abre e fecha a pausa (dentro dela, fecha o que estiver por cima); fecha o inventário |
+| `inventory` | I (tecla física) | Abre e fecha o inventário |
 | `debug_toggle_overlay` | F3 | Mostra/esconde o painel de balanceamento |
 | `debug_respawn_enemies` | F5 | Remove os inimigos da fase (ou da arena) e spawna de novo |
 

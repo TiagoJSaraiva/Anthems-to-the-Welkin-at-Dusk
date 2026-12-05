@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/inventory/inventory_menu.gd" id="1_inventory"]
+[ext_resource type="Resource" path="res://inventory/items/worn_sword.tres" id="2_sword"]
+[ext_resource type="Resource" path="res://inventory/items/broken_arrow.tres" id="3_arrow"]
+[ext_resource type="Resource" path="res://inventory/items/hymnal.tres" id="4_hymnal"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.52, 0.48, 1)
+
+[sub_resource type="World3D" id="World3D_preview"]
+environment = SubResource("Environment_preview")
+
+[node name="InventoryMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_inventory")
+items = Array[Resource]([ExtResource("2_sword"), ExtResource("3_arrow"), ExtResource("4_hymnal")])
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.035, 0.03, 0.9)
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 80
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 80
+
+[node name="Columns" type="HBoxContainer" parent="Root/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 64
+
+[node name="Left" type="VBoxContainer" parent="Root/Margin/Columns"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Root/Margin/Columns/Left"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 1)
+theme_override_font_sizes/font_size = 56
+text = "Inventory"
+
+[node name="ItemList" type="ItemList" parent="Root/Margin/Columns/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+theme_override_constants/v_separation = 16
+
+[node name="Right" type="VBoxContainer" parent="Root/Margin/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Preview" type="SubViewportContainer" parent="Root/Margin/Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Root/Margin/Columns/Right/Preview"]
+own_world_3d = true
+world_3d = SubResource("World3D_preview")
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(1000, 640)
+render_target_update_mode = 4
+
+[node name="Camera3D" type="Camera3D" parent="Root/Margin/Columns/Right/Preview/Viewport"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, 0.25881904, 0, -0.25881904, 0.9659258, 0, 0.7, 2.6)
+fov = 45.0
+
+[node name="Light" type="DirectionalLight3D" parent="Root/Margin/Columns/Right/Preview/Viewport"]
+transform = Transform3D(0.8660254, -0.25, 0.4330127, 0, 0.8660254, 0.5, -0.5, -0.4330127, 0.75, 0, 2, 0)
+light_energy = 1.2
+
+[node name="Pivot" type="Node3D" parent="Root/Margin/Columns/Right/Preview/Viewport"]
+unique_name_in_owner = true
+
+[node name="ItemName" type="Label" parent="Root/Margin/Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 1)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="ItemDescription" type="Label" parent="Root/Margin/Columns/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.74, 0.66, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3

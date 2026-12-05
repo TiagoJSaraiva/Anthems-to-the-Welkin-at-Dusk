@@ -5,7 +5,7 @@ extends Node3D
 ## troca para a próxima fase (depois da última, volta à primeira) e clareia. Quando o player morre,
 ## mostra a tela de morte, revive o player deitado onde caiu e, quando ele levanta, atordoa os
 ## inimigos próximos e a luta continua; a fase não recomeça. Esc abre a pausa, por onde se salva e
-## se volta ao menu inicial.
+## se volta ao menu inicial; I abre o inventário.
 
 signal level_loaded(index: int)
 
@@ -45,6 +45,7 @@ var _busy: bool = false
 @onready var thought_display: ThoughtDisplay = $ThoughtDisplay
 @onready var interaction_prompt: InteractionPrompt = $InteractionPrompt
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var inventory_menu: InventoryMenu = $InventoryMenu
 @onready var _level_slot: Node3D = $LevelSlot
 
 
@@ -69,14 +70,18 @@ func _ready() -> void:
 	await fade.fade_in()
 
 
-## Esc (`pause`) abre a pausa, se ela estiver fechada e desse para salvar (fora da troca de fase e
-## da morte). F5
-## (`debug_respawn_enemies`) reaparece os inimigos da fase atual e fecha a saída dela. Com o jogo
-## pausado, este nó não recebe input; quem trata o Esc é a pausa.
+## Esc (`pause`) abre a pausa, e I (`inventory`), o inventário, se nenhum dos dois estiver aberto
+## e desse para salvar (fora da troca de fase e da morte). F5 (`debug_respawn_enemies`) reaparece
+## os inimigos da fase atual e fecha a saída dela. Com o jogo pausado, este nó não recebe input;
+## quem trata as teclas é o menu aberto.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not pause_menu.is_open() and can_save():
+	var menus_closed: bool = not pause_menu.is_open() and not inventory_menu.is_open()
+	if event.is_action_pressed("pause") and menus_closed and can_save():
 		get_viewport().set_input_as_handled()
 		pause_menu.open()
+	elif event.is_action_pressed("inventory") and menus_closed and can_save():
+		get_viewport().set_input_as_handled()
+		inventory_menu.open()
 	elif event.is_action_pressed("debug_respawn_enemies") and current_level != null:
 		current_level.respawn_enemies()
 
