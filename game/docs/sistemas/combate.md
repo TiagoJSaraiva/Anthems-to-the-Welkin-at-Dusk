@@ -39,7 +39,7 @@ Dados: `AttackData` (efeitos, defesa possível, fases e ritmo) e os `*Config`, t
 - **Ao abaixar o escudo**, por qualquer motivo, o intervalo do ataque recomeça em `guard_lowered_cooldown_scale` (0,5); depois de um parry perfeito, em `perfect_parry_cooldown_scale` (0,2).
 - Depois de o escudo **quebrar ou ser interrompido**, só ergue de novo apertando o K outra vez (segurar não reergue sozinho), para o parry perfeito não acontecer sem intenção.
 - **Vulnerável** (`player_vulnerability.tres`, 0,6 s): não age; o ataque é cancelado e o escudo abaixado.
-- **Morte**: para de lutar, a HurtBox deixa de receber golpes e o player emite `died`; a `LevelSequence` acalma os inimigos e recarrega a fase depois de `restart_delay` (1 s; na arena de teste, 1,5 s).
+- **Morte**: para de lutar, a HurtBox deixa de receber golpes e o player emite `died`; nas fases, a `LevelSequence` mostra a tela de morte e o revive no lugar (ver `fases.md`); na arena de teste, ela é recarregada depois de `restart_delay` (1,5 s).
 - **Reviver** (`revive`): vida cheia e medidor zerado, deitado onde morreu (`RecoveryComponent`); não age, não recebe golpes e não interage até `stand_up` terminar, quando emite `stood_up`.
 - Visual provisório (`CombatVisual`): escudo visível quando erguido, arco branco na fase de golpe, corpo laranja no preparo, amarelo quando vulnerável e cinza morto (o mesmo para os inimigos).
 

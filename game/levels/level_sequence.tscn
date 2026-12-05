@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://filters/screen_filter.tscn" id="9_screen_filter"]
 [ext_resource type="PackedScene" path="res://ui/thought/thought_display.tscn" id="10_thought_display"]
 [ext_resource type="PackedScene" path="res://ui/interaction/interaction_prompt.tscn" id="11_interaction_prompt"]
+[ext_resource type="PackedScene" path="res://ui/death_screen/death_screen.tscn" id="12_death_screen"]
 
 [node name="LevelSequence" type="Node3D"]
 script = ExtResource("1_sequence")
@@ -30,3 +31,5 @@ player_scene = ExtResource("5_player")
 [node name="InteractionPrompt" parent="." instance=ExtResource("11_interaction_prompt")]
 
 [node name="ScreenFade" parent="." instance=ExtResource("7_fade")]
+
+[node name="DeathScreen" parent="." instance=ExtResource("12_death_screen")]

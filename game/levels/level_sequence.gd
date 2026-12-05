@@ -3,7 +3,8 @@ extends Node3D
 ## Cena principal: carrega as fases em ordem. Põe o player no início de cada uma, enquadra a
 ## câmera nela e liga o painel de debug. Quando o player sai pela saída aberta, escurece a tela,
 ## troca para a próxima fase (depois da última, volta à primeira) e clareia. Quando o player morre,
-## recomeça a fase atual do mesmo jeito.
+## mostra a tela de morte, revive o player deitado onde caiu e, quando ele levanta, atordoa os
+## inimigos próximos e a luta continua; a fase não recomeça.
 
 signal level_loaded(index: int)
 
@@ -13,18 +14,25 @@ signal level_loaded(index: int)
 @export var player_scene: PackedScene
 ## Índice da fase em que o jogo começa.
 @export var start_index: int = 0
-## Segundos entre a morte do player e o escurecimento.
-@export var restart_delay: float = 1.0
+## Segundos entre a morte do player e a tela de morte.
+@export var death_screen_delay: float = 1.0
+## Metros em volta do player, quando ele levanta, em que os inimigos ficam atordoados.
+@export var respawn_stun_radius: float = 6.0
+## Segundos de atordoamento dos inimigos próximos quando o player levanta.
+@export var respawn_stun_time: float = 2.0
 
 var current_level: Level
 var current_index: int = -1
 var player: Player
+## Quantas vezes o player morreu no jogo; escolhe a frase da tela de morte.
+var death_count: int = 0
 
-# Impede começar uma segunda troca de fase no meio de uma.
-var _transitioning: bool = false
+# Impede começar uma troca de fase ou uma morte no meio de outra.
+var _busy: bool = false
 
 @onready var camera: FixedCamera = $FixedCamera
 @onready var fade: ScreenFade = $ScreenFade
+@onready var death_screen: DeathScreen = $DeathScreen
 @onready var debug_overlay: DebugOverlay = $DebugOverlay
 @onready var thought_display: ThoughtDisplay = $ThoughtDisplay
 @onready var interaction_prompt: InteractionPrompt = $InteractionPrompt
@@ -76,16 +84,17 @@ func load_level(index: int) -> void:
 	level_loaded.emit(current_index)
 
 
-## Escurece, troca para a fase `index` e clareia. Ignorado se já houver uma troca em curso.
+## Escurece, troca para a fase `index` e clareia. Ignorado se já houver uma troca ou uma morte em
+## curso.
 func _transition_to(index: int) -> void:
-	if _transitioning:
+	if _busy:
 		return
-	_transitioning = true
+	_busy = true
 	player.set_physics_process(false)
 	await fade.fade_out()
 	load_level(index)
 	await fade.fade_in()
-	_transitioning = false
+	_busy = false
 
 
 ## O player saiu pela saída aberta: vai para a próxima fase.
@@ -93,8 +102,20 @@ func _on_level_exit_reached() -> void:
 	_transition_to(current_index + 1)
 
 
-## O player morreu: os inimigos o largam e, depois de `restart_delay`, a fase recomeça.
+## O player morreu: os inimigos o largam e, depois de `death_screen_delay`, a tela de morte cobre
+## o jogo. Por baixo do preto, o player revive deitado onde caiu; a tela sai, ele levanta, os
+## inimigos a até `respawn_stun_radius` ficam atordoados e quem lutava volta à luta.
 func _on_player_died() -> void:
+	_busy = true
+	death_count += 1
 	current_level.calm()
-	await get_tree().create_timer(restart_delay).timeout
-	_transition_to(current_index)
+	# O timer respeita a pausa (process_always = false), como o resto do jogo.
+	await get_tree().create_timer(death_screen_delay, false).timeout
+	await death_screen.play(death_count)
+	thought_display.clear()
+	player.revive()
+	await death_screen.lift()
+	player.stand_up()
+	await player.stood_up
+	current_level.resume_after_respawn(player, respawn_stun_radius, respawn_stun_time)
+	_busy = false

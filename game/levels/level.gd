@@ -59,6 +59,13 @@ func calm() -> void:
 	encounter.calm_all()
 
 
+## Retoma a luta depois que o player revive e levanta: atordoa por `stun_time` segundos os
+## inimigos a até `stun_radius` metros dele e devolve o player como alvo a quem lutava.
+func resume_after_respawn(player: Player, stun_radius: float, stun_time: float) -> void:
+	encounter.stun_within(player.global_position, stun_radius, stun_time)
+	encounter.resume(player)
+
+
 ## Abre a saída sem inimigos vivos; fecha com algum.
 func _sync_exit() -> void:
 	if encounter.get_alive_count() == 0:

@@ -4,7 +4,7 @@ Visão do projeto como ele está **agora**. Atualize no mesmo passo de qualquer 
 
 ## Visão geral
 - Jogo 3D low poly com câmera fixa de cima (ortográfica, inclinada), ambientado na Europa medieval da literatura. Combate hack'n slash: andar com WASD (o player olha para onde anda), atacar (J), bloquear com parry (K) e examinar objetos (E), com pensamentos do player na tela.
-- O escopo chega em versões do MVP. **MVP V1 (atual): combate e jogabilidade** em três fases encadeadas com props placeholder (entrar por um lado, vencer os inimigos, sair pelo outro): movimento, ataque, escudo com parry, combo e vulnerabilidade do player; dois inimigos (capanga corpo a corpo e ladrão arqueiro) com spawn e IA; vida para todos, com reinício da fase quando o player morre. A arena plana do início fica como cena de teste.
+- O escopo chega em versões do MVP. **MVP V1 (atual): combate e jogabilidade** em três fases encadeadas com props placeholder (entrar por um lado, vencer os inimigos, sair pelo outro): movimento, ataque, escudo com parry, combo e vulnerabilidade do player; dois inimigos (capanga corpo a corpo e ladrão arqueiro) com spawn e IA; vida para todos. No V3, o player que morre revive onde caiu, depois de uma tela de morte. A arena plana do início fica como cena de teste.
 - Todo número de balanceamento é fictício e fica em `Resource` (`.tres`) ou `@export`, editável no inspetor.
 
 ## Organização de pastas
@@ -24,7 +24,7 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 
 ## Cenas principais
 - `ui/main_menu/main_menu.tscn` (**Main Scene**, decisão 0021) → `MainMenu` (Control, `main_menu.gd`) → `Background`, `Center/Items` com `%Title`, `%PlayButton` e `%QuitButton`. "Play" troca a cena pela `LevelSequence`; "Quit" fecha o jogo. Sem filtro de tela. Ver `sistemas/menu.md`.
-- `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ThoughtDisplay`, `InteractionPrompt`, `ScreenFade`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e recarrega a fase quando o player morre. Ver `sistemas/fases.md`.
+- `levels/level_sequence.tscn` (cena do jogo) → `LevelSequence` (Node3D, `level_sequence.gd`) → `FixedCamera`, `LevelSlot` (a fase atual fica aqui, com o player como filho dela), `ScreenFilter`, `DebugOverlay`, `ThoughtDisplay`, `InteractionPrompt`, `ScreenFade`, `DeathScreen`. Carrega as fases da lista `levels`, enquadra a câmera, liga o debug, troca de fase com escurecimento e, quando o player morre, mostra a tela de morte e o revive no lugar. Ver `sistemas/fases.md`.
 - `levels/level_01.tscn`, `level_02.tscn`, `level_03.tscn` → `Level` (Node3D, `level.gd`) → `WorldEnvironment`, `Sun`, `Ground` (chão 44×24 m e o caminho), `Walls`, `Props` (instâncias de `levels/props/tree.tscn` e `rock.tscn`), `Encounter` com `SpawnPoint`s, `PlayerStart` (Marker3D) e `Exit` (`LevelExit`).
 - `levels/level_exit.tscn` → `LevelExit` (Node3D) → `Barrier` (StaticBody3D, camada `world`) e `Trigger` (Area3D, máscara `player`).
 - `filters/screen_filter.tscn` → `ScreenFilter` (CanvasLayer, camada -1: sobre o 3D e abaixo de toda UI) → `Dither` (ColorRect), `BackBufferCopy` e `OldFilm` (ColorRect): dithering pixelado em tons de cinza com realce vermelho e, por cima, filme antigo. Ver `sistemas/filtro-de-tela.md`.
@@ -32,10 +32,11 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 - `ui/interaction/interaction_prompt.tscn` → `InteractionPrompt` (CanvasLayer, camada 5) → `Badge` (PanelContainer) com `Key` ("E"): tecla de interação sobre o objeto em foco. Ver `sistemas/pensamentos.md`.
 - `levels/props/inspectable.tscn` → `Inspectable` (Node3D) → `Body` (StaticBody3D, camada `world`), `Interactable` (Area3D, camada `interactables`) e `ThoughtTrigger`: objeto que o player examina com E.
 - `ui/transition/screen_fade.tscn` → `ScreenFade` (CanvasLayer, camada 10) → `Cover` (ColorRect preto).
+- `ui/death_screen/death_screen.tscn` → `DeathScreen` (CanvasLayer, camada 11) → `Cover` (ColorRect preto) e `Text` (Label): tela de morte com a frase de `DeathTexts`.
 - `arena/arena.tscn` (cena de teste) → `Arena` (Node3D, `arena.gd`) → `WorldEnvironment` e `Sun`; `Floor` (40×40 m); `Walls`; `Player`; `FixedCamera` (enquadra os 40×40 m de `view_bounds`); `Encounter` com cinco `SpawnPoint` (três capangas, dois ladrões); `ScreenFilter`; `DebugOverlay`. Trata o F5 e reinicia a arena quando o player morre.
 - `enemies/henchman/henchman.tscn` e `enemies/thief/thief.tscn` → `Enemy` (CharacterBody3D flutuante, `enemy.gd`) → os mesmos componentes do player, inclusive o `Knockback` (o ataque é `Sword` ou `Dagger`), `CombatVisual`, `DebugLabel` e `Brain` (`HenchmanBrain` ou `ThiefBrain`) com os estados como filhos. O `Visual` tem o modelo KayKit (`Barbarian` com a espada avulsa, ou `Rogue` com besta e faca), e há também `Animator` e `Loadout`. O ladrão tem ainda `Muzzle` (saída da flecha).
 - `enemies/projectiles/arrow.tscn` → `Arrow` (Node3D, `arrow.gd`) → `Model` (flecha do KayKit, girada para apontar em -Z); filha do `Encounter` depois do disparo.
-- `player/player.tscn` → `Player` (CharacterBody3D flutuante, `player.gd`) → `CollisionShape3D`, `Visual` (modelo `Knight` do KayKit, escala 0,8 e girado 180°, e o arco do golpe), `Locomotion`, `Health`, `Vulnerability`, `Guard`, `Sword` (MeleeAttackComponent), `HitBox`, `HurtBox`, `CombatVisual`, `Animator` (CharacterAnimator), `Loadout` (ModelLoadout: espada e escudo redondo), `Knockback` (KnockbackComponent) e `Interactor` (alcance de interação).
+- `player/player.tscn` → `Player` (CharacterBody3D flutuante, `player.gd`) → `CollisionShape3D`, `Visual` (modelo `Knight` do KayKit, escala 0,8 e girado 180°, e o arco do golpe), `Locomotion`, `Health`, `Vulnerability`, `Guard`, `Sword` (MeleeAttackComponent), `HitBox`, `HurtBox`, `CombatVisual`, `Animator` (CharacterAnimator), `Loadout` (ModelLoadout: espada e escudo redondo), `Knockback` (KnockbackComponent), `Interactor` (alcance de interação) e `Recovery` (RecoveryComponent: deitado e levantar depois de reviver).
 - `camera/fixed_camera.tscn` → `FixedCamera` (Camera3D ortográfica parada, `fixed_camera.gd`): enquadra a área que a cena pede e refaz o zoom quando a janela muda.
 - `ui/debug/debug_overlay.tscn` → `DebugOverlay` (CanvasLayer, `debug_overlay.gd`) → `Panel/Text` (`%Text`): vida, vulnerabilidade, escudo e ataque do player e inimigos vivos. Cada inimigo tem um `DebugLabel` (Label3D, `enemy_debug_label.gd`) com estado da IA, vida e medidor. F3 liga e desliga os dois.
 
@@ -47,7 +48,7 @@ _Nenhum._
 
 ## Sinais entre sistemas
 Formato: `emissor.sinal` → `receptor._handler` — propósito. Sinais internos de cada sistema estão nas notas de `docs/sistemas/`.
-- `Player.died` → `LevelSequence._on_player_died` — acalma os inimigos e recarrega a fase após `restart_delay` (na arena de teste, `Arena._on_player_died`).
+- `Player.died` → `LevelSequence._on_player_died` — acalma os inimigos, mostra a tela de morte, revive o player no lugar e espera `Player.stood_up` para atordoar os próximos e retomar a luta (na arena de teste, `Arena._on_player_died` recarrega a arena).
 - `Level.exit_reached` → `LevelSequence._on_level_exit_reached` — troca para a próxima fase com escurecimento.
 - `Encounter.all_enemies_died` → `Level._on_encounter_all_enemies_died` — abre a saída da fase e dispara o marco de pensamento `encounter_cleared`.
 - `Player.interaction_focus_changed` → `InteractionPrompt.set_target` — mostra a tecla de interação sobre o objeto em foco (ligado pela `LevelSequence`).
