@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="DeathTexts" format=3]
+
+[ext_resource type="Script" path="res://ui/death_screen/death_texts.gd" id="1_texts"]
+
+[resource]
+script = ExtResource("1_texts")
+texts = Array[String](["Not yet. The dusk is not done with me.", "Again the cold ground. Again I rise.", "How many times can one fall before the earth keeps them?", "The hymn is unfinished. I cannot rest."])

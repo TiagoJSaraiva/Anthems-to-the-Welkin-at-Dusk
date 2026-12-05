@@ -10,6 +10,8 @@ fase escurece e clareia a tela. Decisão 0017.
 - `levels/level.gd` (`Level`): raiz de cada fase. `start(player)` dá o alvo ao encontro e spawna; `get_player_start()`; `respawn_enemies()`; `calm()`. Abre a saída quando o encontro emite `all_enemies_died` (ou na hora, se não houver inimigos). Dispara os marcos de pensamento `level_started` e `encounter_cleared` e repassa os pedidos de pensamento da fase (ver `pensamentos.md`).
 - `levels/level_exit.gd` + `.tscn` (`LevelExit`): barreira vermelha translúcida (StaticBody3D na camada `world`) com `opening_width` metros ao longo de Z local e, logo depois dela em +X local, uma área que detecta só o player (máscara `player`). `open()` tira a barreira; com ela aberta, a entrada do player emite `player_entered`.
 - `ui/transition/screen_fade.gd` + `.tscn` (`ScreenFade`): CanvasLayer (camada 10) com um ColorRect preto; `fade_out()` e `fade_in()` podem ser aguardados (`fade_out_time` e `fade_in_time`, 0,4 s cada).
+- `ui/death_screen/death_screen.gd` + `.tscn` (`DeathScreen`): CanvasLayer (camada 11, acima do `ScreenFade`) com um preto e uma frase centralizada. `play(death_number)` cobre o jogo (`cover_fade_in_time`, 1 s), mostra a frase (surge em 0,8 s, fica `text_hold_time` = 3 s, some em 0,8 s) e termina com a tela ainda preta; `lift()` tira o preto (1 s).
+- `ui/death_screen/death_texts.gd` (`DeathTexts`, Resource) + `death_texts.tres`: frases por número da morte (a primeira morte mostra a primeira frase; passada a última, ela se repete). Frases provisórias em inglês.
 - `levels/props/tree.tscn` e `rock.tscn`: props placeholder com colisão na camada `world` (barram corpos e flechas). Árvore: tronco (cilindro) e copa (esfera); pedra: caixa.
 
 ## Fases
@@ -38,4 +40,5 @@ Os props foram espalhados por um gerador fora do projeto; daqui em diante, as ce
 - `LevelSequence.level_loaded(index)`: fase carregada (para testes e, no futuro, HUD).
 
 ## Testes
+- `test/unit/death_texts_test.gd`: frase por morte, repetição da última, lista vazia.
 - `test/scenes/level_flow_test.gd`: a saída começa fechada, abre depois de matar os inimigos e o player nela leva à fase seguinte.
