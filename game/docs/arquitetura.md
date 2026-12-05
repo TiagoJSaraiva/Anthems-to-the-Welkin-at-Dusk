@@ -43,6 +43,9 @@ test/scenes/        testes de cena (gdUnit4 scene runner)
 ## Janela
 Base de 1920×1080, aberta maximizada (`window/size/mode` = 2) e redimensionável. O 2D estica com a janela (`canvas_items`, `expand`); a `FixedCamera` refaz o zoom do 3D a cada mudança de tamanho. Rodando de dentro do editor com o jogo embutido na aba Game, o tamanho é o da aba.
 
+## Áudio
+Barramentos em `default_bus_layout.tres`: `Master`, `Music` e `SFX` (os dois enviam para o `Master`). O volume de cada um é do jogador (`GameSettings`, ver `sistemas/menu.md`).
+
 ## Autoloads
 _Nenhum._
 
