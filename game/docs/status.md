@@ -2,8 +2,12 @@
 
 ## Onde paramos
 - **MVP V1 (combate e jogabilidade) implementado** e ajustado para um jogo mais rápido. Escopo no Notion (página MVP, seção v1).
-- **MVP V3 começado** (escopo ainda aberto): menu inicial e mecânica de pensamento com interação.
-- **Menu inicial** (Main Scene `ui/main_menu/main_menu.tscn`, decisão 0021): título, "Play" e "Quit", em inglês, sem o filtro de tela. "Play" troca a cena pela sequência de fases. Ainda não há volta ao menu de dentro do jogo. Ver `docs/sistemas/menu.md`.
+- **MVP V3 implementado** (escopo no Notion, página MVP, seção v3): pensamentos, respawn, tela de morte, menus (inicial, pausa, config), save e inventário protótipo. Falta validar jogando.
+- **Menu inicial** (Main Scene `ui/main_menu/main_menu.tscn`, decisão 0021): "Continue" (só com save válido), "New Game", "Config" e "Quit", em inglês, sem o filtro de tela. Ver `docs/sistemas/menu.md`.
+- **Respawn** (decisão 0022, `docs/sistemas/fases.md`): morrer mostra a tela de morte (preto, frase pelo número da morte, `death_texts.tres` provisório) e o player revive deitado onde caiu, com vida cheia; ao levantar (2 s), os inimigos a até 6 m ficam atordoados por 2 s e quem lutava volta à luta. A fase não recarrega (a arena de teste ainda recarrega).
+- **Pausa** (Esc): "Resume", "Config", "Save" e "Quit"; sair sem ter salvado nessa pausa pergunta antes e volta ao menu inicial. **Config**: volumes geral, música e efeitos (barramentos `Master`, `Music`, `SFX`, em `user://settings.cfg`; o jogo ainda não tem som) e lista de controles só para ver.
+- **Save** (decisão 0023, `docs/sistemas/save.md`): um save em JSON (`user://save.json`) com fase, mortes, player, inimigos por `SpawnPoint` e pensamentos já vistos. Estado estável: a IA recomeça do estado base e flechas no ar somem.
+- **Inventário** (I, `docs/sistemas/inventario.md`): lista à esquerda e prévia 3D girando à direita, com três itens provisórios sem uso (espada, flecha, livro).
 - **Pensamentos e interação** (`docs/sistemas/pensamentos.md`): texto do player centralizado um pouco abaixo do meio da tela (UI, acima do filtro), com fade e tempo de leitura pelo tamanho do texto; sem fila, o novo substitui o atual. Gatilhos: marcos da fase (`level_started`, `encounter_cleared`), zonas (`ThoughtZone`) e objetos examinados com E (`Interactable` + `Interactor` no player); a tecla "E" aparece na UI sobre o objeto em foco. A fase 1 tem textos provisórios em inglês e um marco de pedra para examinar.
 - **Fluxo em fases** (`levels/level_sequence.tscn`, aberta pelo menu; decisão 0017): três cenas encadeadas com props placeholder (árvores e pedras de primitivas). O player entra pelo oeste, vence os inimigos e sai pelo leste; a saída só abre sem inimigos vivos; a troca escurece e clareia a tela; morrer recomeça a fase atual. Detalhes em `docs/sistemas/fases.md`. A arena plana ficou como cena de teste (`arena/arena.tscn`).
 - **Controles:** WASD move e o player olha para onde anda; J ataca na direção em que ele está virado; K segura o escudo (o olhar trava, para recuar defendendo). Velocidade igual em qualquer direção.
@@ -17,11 +21,16 @@
 - MCP `godot` conferido: roda o projeto certo mesmo com outros editores abertos (recebe o caminho a cada chamada).
 - **Filtro de tela** (contribuição #1, `docs/sistemas/filtro-de-tela.md`): dithering pixelado de 3 px em cinzas quentes, com realce vermelho/laranja, e filme de rolo antigo por cima, na sequência de fases e na arena; a UI fica sem filtro.
 - **Escudo e intervalo do ataque:** ao abaixar o escudo o intervalo recomeça em `guard_lowered_cooldown_scale` (0,5, em `player_config.tres`); o parry perfeito usa `perfect_parry_cooldown_scale` (0,2); reerguer o escudo espera `release_lockout` de 0,2 s.
-- Check completo: 141 testes.
+- Check completo: 182 testes.
 
 ## Próximo passo
-- Validar jogando o menu (Play/Quit com mouse e Enter) e os pensamentos da fase 1: posição do "E" sobre o marco de pedra, inclusive com a janela redimensionada (projeção pela câmera); leitura e tempo dos textos (`@export` do `ThoughtDisplay`); alcance da interação (~2,3 m).
-- Definir o resto do escopo do MVP V3 (volta ao menu, textos definitivos dos pensamentos).
+- Validar jogando o V3:
+  - Morte e respawn: tempo da tela de morte (~6,6 s no total) e leitura das frases; o levantar (`stand_up_time` 2 s contra 2,33 s do `Lie_StandUp`) e se a pose final emenda bem no `Idle`; raio (6 m) e tempo (2 s) do atordoamento (`@export` da `LevelSequence`).
+  - Save: salvar no meio da luta, sair, "Continue": inimigos na posição, com vida e agressão.
+  - Pausa e inventário: Esc nas configurações e na pergunta de saída, foco pelo teclado, enquadramento e luz dos três itens na prévia.
+- Validar jogando o menu (Continue/New Game/Config/Quit com mouse e Enter) e os pensamentos da fase 1: posição do "E" sobre o marco de pedra, inclusive com a janela redimensionada (projeção pela câmera); leitura e tempo dos textos (`@export` do `ThoughtDisplay`); alcance da interação (~2,3 m).
+- Textos definitivos dos pensamentos e das frases da tela de morte.
+- MVP V4 (Notion): passar as plantas para cenas e substituir os menus provisórios pelos definitivos.
 - Validar jogando o intervalo menor do ataque depois de soltar o escudo (ajustar `guard_lowered_cooldown_scale` se ficar agressivo).
 - Validar o filtro de tela jogando: leitura dos personagens com o pixel de 3 px; o laranja do preparo da investida segue colorido e o amarelo da vulnerabilidade (vira cinza claro) ainda se lê; FPS com os dois passes (Compatibility); riscos e tremulação não cansam (`streak_strength`, `flicker_strength`); vinheta e desfoque de borda não atrapalham (`vignette_strength`, `edge_blur_radius`).
 - O desenvolvedor valida as camadas jogando: passos na cautela (avançar, recuar, circular) e com o escudo; circular usa `Running_Strafe` a ~0,3× e pode parecer câmera lenta (criar `strafe_reference_speed` se precisar); postura do tronco sobre o quadril (trocar `upper_body_root` para `chest` no `.tres` se inclinar estranho); defesa em movimento só no tronco.
