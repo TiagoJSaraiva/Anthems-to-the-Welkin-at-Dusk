@@ -26,6 +26,8 @@ var current_index: int = -1
 var player: Player
 ## Quantas vezes o player morreu no jogo; escolhe a frase da tela de morte.
 var death_count: int = 0
+## Save a carregar em vez de começar do zero; atribua antes de a cena entrar na árvore.
+var pending_save: SaveData
 
 # Impede começar uma troca de fase ou uma morte no meio de outra.
 var _busy: bool = false
@@ -40,7 +42,8 @@ var _busy: bool = false
 
 
 ## Aplica as configurações gravadas (o jogo também abre direto por esta cena), dá a câmera à
-## tecla de interação, começa com a tela preta, carrega a fase inicial e clareia.
+## tecla de interação, começa com a tela preta, carrega a fase inicial (ou a de `pending_save`, no
+## estado salvo) e clareia.
 func _ready() -> void:
 	GameSettings.load_from().apply()
 	if levels.is_empty() or player_scene == null:
@@ -48,7 +51,12 @@ func _ready() -> void:
 		return
 	interaction_prompt.camera = camera
 	fade.set_black()
-	load_level(start_index)
+	if pending_save != null:
+		death_count = pending_save.death_count
+		load_level(pending_save.level_index, pending_save)
+		pending_save = null
+	else:
+		load_level(start_index)
 	await fade.fade_in()
 
 
@@ -59,10 +67,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Troca na hora a fase atual pela de índice `index` (dá a volta na lista), com um player novo no
-## início dela, e emite `level_loaded`. O pensamento e a tecla de interação da fase anterior saem da
-## tela; os pensamentos da nova vão para o `ThoughtDisplay`, e o foco de interação do player, para
-## o `InteractionPrompt`.
-func load_level(index: int) -> void:
+## início dela, e emite `level_loaded`. Com `save`, o player, os inimigos e os pensamentos já vistos
+## ficam como no save. O pensamento e a tecla de interação da fase anterior saem da tela; os
+## pensamentos da nova vão para o `ThoughtDisplay`, e o foco de interação do player, para o
+## `InteractionPrompt`.
+func load_level(index: int, save: SaveData = null) -> void:
 	if current_level != null:
 		_level_slot.remove_child(current_level)
 		current_level.queue_free()
@@ -74,16 +83,39 @@ func load_level(index: int) -> void:
 	player = player_scene.instantiate() as Player
 	current_level.add_child(player)
 	player.global_transform = current_level.get_player_start()
+	if save != null:
+		player.apply_state(save.player)
 	player.camera = camera
 	player.died.connect(_on_player_died)
 	player.interaction_focus_changed.connect(interaction_prompt.set_target)
 	current_level.exit_reached.connect(_on_level_exit_reached)
 	current_level.thought_requested.connect(thought_display.show_thought)
-	current_level.start(player)
+	current_level.start(player, save)
 	camera.frame(current_level.view_bounds)
 	debug_overlay.player = player
 	debug_overlay.encounter = current_level.encounter
 	level_loaded.emit(current_index)
+
+
+## Devolve se dá para salvar agora: com uma fase carregada, sem troca de fase nem morte em curso.
+func can_save() -> bool:
+	return current_level != null and not _busy and not player.health.is_dead()
+
+
+## Devolve o save do momento: fase, mortes, player, inimigos e pensamentos já vistos.
+func capture() -> SaveData:
+	var save: SaveData = SaveData.new()
+	save.level_index = current_index
+	save.death_count = death_count
+	save.player = player.capture_state()
+	save.enemies = current_level.encounter.capture_states()
+	save.fired_thoughts = current_level.get_fired_thoughts()
+	return save
+
+
+## Grava o save do momento em `path`; devolve o erro (`OK` se gravou).
+func save_game(path: String = SaveStore.PATH) -> Error:
+	return SaveStore.write(capture(), path)
 
 
 ## Escurece, troca para a fase `index` e clareia. Ignorado se já houver uma troca ou uma morte em

@@ -35,12 +35,26 @@ func _ready() -> void:
 
 
 ## Começa a fase contra `player`: dá o alvo ao encontro, spawna os inimigos, abre a saída se não
-## houver nenhum e dispara os pensamentos do marco `level_started`.
-func start(player: Player) -> void:
+## houver nenhum e dispara os pensamentos do marco `level_started`. Com `save`, os inimigos e os
+## pensamentos já disparados vêm dele (um pensamento de uma vez já visto não volta).
+func start(player: Player, save: SaveData = null) -> void:
 	encounter.target = player
-	encounter.spawn_all()
+	if save == null:
+		encounter.spawn_all()
+	else:
+		_restore_fired_thoughts(save.fired_thoughts)
+		encounter.restore(save.enemies)
 	_sync_exit()
 	_reach_milestone(MILESTONE_LEVEL_STARTED)
+
+
+## Devolve os caminhos, relativos à fase, dos `ThoughtTrigger` de uma vez que já dispararam.
+func get_fired_thoughts() -> Array[String]:
+	var paths: Array[String] = []
+	for trigger: ThoughtTrigger in _thought_triggers:
+		if trigger.once and trigger.has_fired():
+			paths.append(String(get_path_to(trigger)))
+	return paths
 
 
 ## Devolve onde o player começa a fase (posição e direção).
@@ -64,6 +78,13 @@ func calm() -> void:
 func resume_after_respawn(player: Player, stun_radius: float, stun_time: float) -> void:
 	encounter.stun_within(player.global_position, stun_radius, stun_time)
 	encounter.resume(player)
+
+
+## Marca como disparados os `ThoughtTrigger` da fase nos caminhos `paths` (relativos à fase).
+func _restore_fired_thoughts(paths: Array[String]) -> void:
+	for trigger: ThoughtTrigger in _thought_triggers:
+		if paths.has(String(get_path_to(trigger))):
+			trigger.mark_fired()
 
 
 ## Abre a saída sem inimigos vivos; fecha com algum.

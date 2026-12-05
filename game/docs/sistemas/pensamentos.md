@@ -11,8 +11,8 @@ examinar um objeto com a tecla de interação (E).
   mostra o texto com fade e `clear()` o tira na hora. Instanciado na `LevelSequence`.
 - `components/thought/thought_timing.gd` (`ThoughtTiming`): regra pura do tempo de leitura.
 - `components/thought/thought_trigger.gd` (`ThoughtTrigger`, Node): um pensamento (`text`) e quando
-  ele vale (`milestone`, `once`, `delay`). `fire()` emite `thought_requested(text)`. Entra no grupo
-  `thought_triggers`.
+  ele vale (`milestone`, `once`, `delay`). `fire()` emite `thought_requested(text)`; `mark_fired()` marca como já disparado (ao carregar
+  um save). Entra no grupo `thought_triggers`.
 - `components/thought/thought_zone.tscn` + `components/thought/thought_zone.gd` (`ThoughtZone`,
   Area3D com máscara `player`): dispara o `ThoughtTrigger` filho quando o player entra. Na fase,
   ligue "Editable Children" para editar o texto e o formato.

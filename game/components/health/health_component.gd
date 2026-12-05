@@ -32,6 +32,11 @@ func is_dead() -> bool:
 	return current_health <= 0.0
 
 
+## Põe a vida em `value`, limitada a 0 e `max_health`, sem emitir sinais (ao carregar um save).
+func set_current(value: float) -> void:
+	current_health = clampf(value, 0.0, max_health)
+
+
 ## Enche a vida até `max_health`, sem emitir sinais.
 func reset() -> void:
 	current_health = max_health

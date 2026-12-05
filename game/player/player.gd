@@ -62,6 +62,28 @@ func can_act() -> bool:
 	return not health.is_dead() and not vulnerability.is_vulnerable() and not recovery.is_down()
 
 
+## Devolve o estado estável do player para o save: posição, rotação, vida e medidores.
+func capture_state() -> CharacterState:
+	var state: CharacterState = CharacterState.new()
+	state.position = global_position
+	state.yaw = global_rotation.y
+	state.health = health.current_health
+	state.vulnerability_meter = vulnerability.get_meter()
+	state.guard_health = guard.get_health()
+	return state
+
+
+## Põe o player no lugar, na direção e com a vida e os medidores de `state` (ao carregar um save),
+## parado.
+func apply_state(state: CharacterState) -> void:
+	global_position = state.position
+	global_rotation = Vector3(0.0, state.yaw, 0.0)
+	velocity = Vector3.ZERO
+	health.set_current(state.health)
+	vulnerability.set_meter(state.vulnerability_meter)
+	guard.set_health(state.guard_health)
+
+
 ## Volta à vida deitado no chão, onde está: vida cheia e medidor de vulnerabilidade zerado. Fica
 ## sem agir, sem receber golpes e sem interagir até `stand_up` terminar.
 func revive() -> void:

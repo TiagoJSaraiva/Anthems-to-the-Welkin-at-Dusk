@@ -8,6 +8,7 @@ signal died(enemy: Enemy)
 @onready var health: HealthComponent = $Health
 @onready var vulnerability: VulnerabilityComponent = $Vulnerability
 @onready var hurt_box: HurtBox = $HurtBox
+@onready var guard: GuardComponent = $Guard
 @onready var brain: EnemyBrain = $Brain
 
 
@@ -42,6 +43,30 @@ func stun(seconds: float) -> void:
 ## Devolve se o inimigo está em combate.
 func is_aggressive() -> bool:
 	return brain.is_aggressive()
+
+
+## Devolve o estado estável do inimigo para o save: posição, rotação, vida, medidores e se está em
+## combate.
+func capture_state() -> CharacterState:
+	var state: CharacterState = CharacterState.new()
+	state.position = global_position
+	state.yaw = global_rotation.y
+	state.health = health.current_health
+	state.vulnerability_meter = vulnerability.get_meter()
+	state.guard_health = guard.get_health()
+	state.aggressive = is_aggressive()
+	return state
+
+
+## Põe o inimigo no lugar, na direção e com a vida e os medidores de `state` (ao carregar um save),
+## parado. A agressão fica com quem o spawnou, que conhece o alvo.
+func apply_state(state: CharacterState) -> void:
+	global_position = state.position
+	global_rotation = Vector3(0.0, state.yaw, 0.0)
+	velocity = Vector3.ZERO
+	health.set_current(state.health)
+	vulnerability.set_meter(state.vulnerability_meter)
+	guard.set_health(state.guard_health)
 
 
 ## Define onde os projéteis do inimigo são adicionados.

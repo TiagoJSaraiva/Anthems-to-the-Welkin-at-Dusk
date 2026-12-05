@@ -73,6 +73,12 @@ func get_health() -> float:
 	return _model.health
 
 
+## Põe a vida do escudo em `value`, limitada a 0 e `max_health`, sem emitir sinais (ao carregar
+## um save).
+func set_health(value: float) -> void:
+	_model.health = clampf(value, 0.0, config.max_health)
+
+
 ## Devolve os segundos que faltam para poder erguer de novo.
 func get_lockout_left() -> float:
 	return _model.get_lockout_left()

@@ -40,6 +40,11 @@ func fire() -> void:
 		_request_thought()
 
 
+## Marca como já disparado, sem pedir o pensamento (ao carregar um save).
+func mark_fired() -> void:
+	_fired = true
+
+
 ## Devolve se já foi disparado alguma vez.
 func has_fired() -> bool:
 	return _fired

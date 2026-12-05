@@ -16,6 +16,7 @@ Colocar inimigos na cena a partir de marcadores e decidir quando eles ficam agre
 - `calm_all()`: todos largam o alvo e a agressão por proximidade é desligada (o alvo vira nulo). O encontro lembra quem estava em combate.
 - `resume(target)`: depois do `calm_all`, devolve o alvo, religa a agressão por proximidade e deixa agressivos de novo os vivos que estavam em combate (um atordoado só luta quando o atordoamento acaba).
 - `stun_within(center, radius, seconds)`: atordoa os vivos a até `radius` metros de `center` no chão (`Enemy.stun`).
+- `capture_states()` e `restore(states)`: estado de cada inimigo pelo nome do `SpawnPoint`, para o save (ver `save.md`).
 - `all_enemies_died` é emitido quando morre o último inimigo vivo (remover com `clear` não conta).
 - Fases (`levels/level_0N.tscn`): inimigos ao longo do caminho, virados para o oeste (de onde o player vem); ver `fases.md`.
 - Arena de teste (`arena/arena.tscn`): três capangas (raio 10 m) e dois ladrões (raio 15 m), todos virados para o centro, onde o player começa.
