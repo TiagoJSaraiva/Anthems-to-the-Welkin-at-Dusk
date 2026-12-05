@@ -4,7 +4,8 @@ extends Node3D
 ## câmera nela e liga o painel de debug. Quando o player sai pela saída aberta, escurece a tela,
 ## troca para a próxima fase (depois da última, volta à primeira) e clareia. Quando o player morre,
 ## mostra a tela de morte, revive o player deitado onde caiu e, quando ele levanta, atordoa os
-## inimigos próximos e a luta continua; a fase não recomeça.
+## inimigos próximos e a luta continua; a fase não recomeça. Esc abre a pausa, por onde se salva e
+## se volta ao menu inicial.
 
 signal level_loaded(index: int)
 
@@ -20,6 +21,9 @@ signal level_loaded(index: int)
 @export var respawn_stun_radius: float = 6.0
 ## Segundos de atordoamento dos inimigos próximos quando o player levanta.
 @export var respawn_stun_time: float = 2.0
+## Menu inicial, aberto ao sair pela pausa. Caminho, e não PackedScene: o menu já referencia esta
+## cena, e as duas se carregariam em ciclo.
+@export_file("*.tscn") var menu_scene_path: String = "res://ui/main_menu/main_menu.tscn"
 
 var current_level: Level
 var current_index: int = -1
@@ -28,6 +32,8 @@ var player: Player
 var death_count: int = 0
 ## Save a carregar em vez de começar do zero; atribua antes de a cena entrar na árvore.
 var pending_save: SaveData
+## Onde a pausa grava o save (outro caminho nos testes).
+var save_path: String = SaveStore.PATH
 
 # Impede começar uma troca de fase ou uma morte no meio de outra.
 var _busy: bool = false
@@ -38,14 +44,17 @@ var _busy: bool = false
 @onready var debug_overlay: DebugOverlay = $DebugOverlay
 @onready var thought_display: ThoughtDisplay = $ThoughtDisplay
 @onready var interaction_prompt: InteractionPrompt = $InteractionPrompt
+@onready var pause_menu: PauseMenu = $PauseMenu
 @onready var _level_slot: Node3D = $LevelSlot
 
 
-## Aplica as configurações gravadas (o jogo também abre direto por esta cena), dá a câmera à
-## tecla de interação, começa com a tela preta, carrega a fase inicial (ou a de `pending_save`, no
-## estado salvo) e clareia.
+## Aplica as configurações gravadas (o jogo também abre direto por esta cena), liga a pausa, dá a
+## câmera à tecla de interação, começa com a tela preta, carrega a fase inicial (ou a de
+## `pending_save`, no estado salvo) e clareia.
 func _ready() -> void:
 	GameSettings.load_from().apply()
+	pause_menu.save_requested.connect(_on_pause_menu_save_requested)
+	pause_menu.quit_requested.connect(_on_pause_menu_quit_requested)
 	if levels.is_empty() or player_scene == null:
 		push_warning("%s: LevelSequence sem fases ou sem player_scene." % get_path())
 		return
@@ -60,9 +69,15 @@ func _ready() -> void:
 	await fade.fade_in()
 
 
-## F5 (`debug_respawn_enemies`) reaparece os inimigos da fase atual e fecha a saída dela.
+## Esc (`pause`) abre a pausa, se ela estiver fechada e desse para salvar (fora da troca de fase e
+## da morte). F5
+## (`debug_respawn_enemies`) reaparece os inimigos da fase atual e fecha a saída dela. Com o jogo
+## pausado, este nó não recebe input; quem trata o Esc é a pausa.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("debug_respawn_enemies") and current_level != null:
+	if event.is_action_pressed("pause") and not pause_menu.is_open() and can_save():
+		get_viewport().set_input_as_handled()
+		pause_menu.open()
+	elif event.is_action_pressed("debug_respawn_enemies") and current_level != null:
 		current_level.respawn_enemies()
 
 
@@ -129,6 +144,17 @@ func _transition_to(index: int) -> void:
 	load_level(index)
 	await fade.fade_in()
 	_busy = false
+
+
+## A pausa pediu para salvar: grava em `save_path` e mostra o resultado nela.
+func _on_pause_menu_save_requested() -> void:
+	pause_menu.show_save_result(save_game(save_path) == OK)
+
+
+## A pausa confirmou a saída: retoma a árvore e troca o jogo pelo menu inicial.
+func _on_pause_menu_quit_requested() -> void:
+	pause_menu.close()
+	get_tree().change_scene_to_file(menu_scene_path)
 
 
 ## O player saiu pela saída aberta: vai para a próxima fase.

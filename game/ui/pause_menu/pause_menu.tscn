@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pause_menu/pause_menu.gd" id="1_pause"]
+[ext_resource type="PackedScene" path="res://ui/settings/settings_menu.tscn" id="2_settings"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_pause")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.035, 0.03, 0.75)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainItems" type="VBoxContainer" parent="Root/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Root/Center/MainItems"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 1)
+theme_override_font_sizes/font_size = 56
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Root/Center/MainItems"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Resume"
+
+[node name="ConfigButton" type="Button" parent="Root/Center/MainItems"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Config"
+
+[node name="SaveButton" type="Button" parent="Root/Center/MainItems"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Save"
+
+[node name="QuitButton" type="Button" parent="Root/Center/MainItems"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Quit"
+
+[node name="SaveStatus" type="Label" parent="Root/Center/MainItems"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 1)
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="ConfirmQuit" type="VBoxContainer" parent="Root/Center"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Question" type="Label" parent="Root/Center/ConfirmQuit"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.74, 1)
+theme_override_font_sizes/font_size = 40
+text = "Save before quitting?"
+horizontal_alignment = 1
+
+[node name="SaveAndQuitButton" type="Button" parent="Root/Center/ConfirmQuit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Save and quit"
+
+[node name="QuitWithoutSavingButton" type="Button" parent="Root/Center/ConfirmQuit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Quit without saving"
+
+[node name="CancelQuitButton" type="Button" parent="Root/Center/ConfirmQuit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Cancel"
+
+[node name="SettingsMenu" parent="Root" instance=ExtResource("2_settings")]
+unique_name_in_owner = true
+layout_mode = 1

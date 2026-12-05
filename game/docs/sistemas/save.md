@@ -15,6 +15,7 @@ inimigos da fase e os pensamentos já vistos. Um save só. Decisão 0023.
 - `save/save_store.gd` (`SaveStore`): `exists`, `write` e `read` em JSON, em `user://save.json` (o caminho é parâmetro, para os testes). Arquivo ilegível ou inválido é ignorado com aviso.
 
 ## Regras
+- Salva-se pela pausa ("Save"); o menu inicial carrega com "Continue".
 - **Estado estável:** não guarda o meio de uma ação (golpe, investida, timers da IA, flechas no ar). Ao carregar, cada inimigo recomeça do estado base.
 - Um `SpawnPoint` que não está no save (acrescentado à fase depois) spawna como numa fase nova.
 - O JSON não tem `Vector3`: posição vira lista de três números.

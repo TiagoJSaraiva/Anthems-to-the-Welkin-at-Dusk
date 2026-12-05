@@ -27,15 +27,16 @@ func _enter_tree() -> void:
 	add_to_group(GROUP)
 
 
-## Pede o pensamento com `thought_requested`, depois de `delay`. Com `once`, só vale a primeira
-## chamada.
+## Pede o pensamento com `thought_requested`, depois de `delay` (que não corre com o jogo
+## pausado). Com `once`, só vale a primeira chamada.
 func fire() -> void:
 	if once and _fired:
 		return
 	_fired = true
 	if delay > 0.0:
 		# Ligado ao timer, e não com await: se a fase for trocada antes, a conexão some com o nó.
-		get_tree().create_timer(delay).timeout.connect(_request_thought)
+		# O timer respeita a pausa (process_always = false): pausado, o pensamento espera.
+		get_tree().create_timer(delay, false).timeout.connect(_request_thought)
 	else:
 		_request_thought()
 
