@@ -7,6 +7,8 @@ componentes.
 ## Componentes
 - `assets/kaykit/`: personagens e armas do KayKit Adventurers 1.0 (CC0, Kay Lousberg; `LICENSE.txt` na pasta). Os três personagens usam o mesmo rig e as mesmas 76 animações; as armas ficam em nós de encaixe dos ossos das mãos (`handslot_l`, `handslot_r`, importados como `BoneAttachment3D`).
 - `components/visual/character_animator.gd` (`CharacterAnimator`): a cada quadro monta um `AnimationState` dos componentes, escolhe os clipes com `AnimationRules` e os toca numa `AnimationTree` de duas camadas que ele mesmo monta em código, como filha (decisão 0018). O `AnimationPlayer` do modelo fica só como biblioteca de clipes.
+- `components/visual/upper_body_twist.gd` (`UpperBodyTwist`, `SkeletonModifier3D`): criado pelo `CharacterAnimator` em cada esqueleto; com a guarda erguida, gira o tronco ao contrário do quadril (decisão 0024).
+- `components/visual/body_twist_rules.gd` (`BodyTwistRules`): regras puras do giro vertical de um osso e da rotação que o desfaz.
 - `components/visual/skeleton_regions.gd` (`SkeletonRegions`): regra pura dos ossos de um ramo do esqueleto (o osso e os descendentes).
 - `components/visual/animation_rules.gd` (`AnimationRules`): regras puras de escolha do clipe e da velocidade de reprodução.
 - `components/visual/animation_set.gd` (`AnimationSet`): nomes dos clipes de cada situação, referências de velocidade e o osso onde começa a parte de cima (`upper_body_root`, `spine`); um `.tres` por personagem.
@@ -22,6 +24,7 @@ Comuns: `Idle`, `Walking_Backwards`, `Running_Strafe_Left/Right`, `Block_Hit` (d
 
 ## Regras
 - **Camadas:** a de baixo toca o corpo inteiro; a de cima toca a guarda só em `upper_body_root` e nos ossos abaixo dele (tronco, braços, cabeça), com peso de 0 a 1 que sobe e desce em `blend_time`. O quadril e as pernas ficam sempre com a camada de baixo.
+- **Tronco de frente ao correr de lado:** os clipes `Running_Strafe_*` giram a raiz 60° para onde o personagem anda. Com a guarda erguida, o `UpperBodyTwist` desfaz no `upper_body_root` o giro vertical do quadril, na intensidade do peso da camada de cima: as pernas correm na diagonal, e o tronco e a cabeça ficam virados para onde o corpo olha (o alvo, na cautela).
 - **Camada de baixo, por prioridade:** morte → deitado → levantando → atordoado → golpe → puxar o tiro → tiro recém-solto → locomoção. Com a guarda erguida e parado, a guarda (defesa, se acabou de defender; senão erguida) no lugar da locomoção.
 - **Camada de cima:** ligada com a guarda erguida quando nada de prioridade maior (morte, no chão, atordoado, golpe, puxada, tiro) está ativo. Assim, andar, recuar ou circular com a guarda move as pernas (capanga e ladrão na cautela, player com o escudo).
 - **Locomoção** pela velocidade em relação à frente: parado abaixo de `idle_speed`; de costas quando o movimento para trás predomina; de lado (correndo de lado) quando o lateral predomina; para a frente, correr a partir de `run_threshold`, senão andar.
@@ -37,4 +40,5 @@ O `CharacterAnimator` lê a fase do `RecoveryComponent` (deitado ou levantando),
 ## Testes
 - `test/unit/animation_rules_test.gd`: prioridade, guarda em camada sobre a locomoção, locomoção por direção e velocidade, ajuste de duração.
 - `test/unit/skeleton_regions_test.gd`: ramo do esqueleto.
-- `test/scenes/guard_layer_animation_test.gd`: capanga na cautela anda com a locomoção embaixo e a guarda em cima.
+- `test/unit/body_twist_rules_test.gd`: giro vertical medido sem as inclinações; a compensação anula o giro e mantém a inclinação.
+- `test/scenes/guard_layer_animation_test.gd`: capanga na cautela anda com a locomoção embaixo e a guarda em cima; correndo de lado, o peito fica a até 25° da frente.

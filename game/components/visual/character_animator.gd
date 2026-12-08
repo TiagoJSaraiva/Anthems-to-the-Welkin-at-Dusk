@@ -4,8 +4,9 @@ extends Node
 ## `AnimationRules` e os toca numa `AnimationTree` de duas camadas, montada em código. A de baixo
 ## toca o corpo inteiro (locomoção, golpe, atordoado...); a de cima toca a guarda só do tronco
 ## para cima (`AnimationSet.upper_body_root`), para as pernas andarem com a guarda erguida.
-## Não muda regra de jogo: só lê. Os componentes de combate são opcionais; sem eles, a situação
-## correspondente nunca ocorre.
+## Com a guarda, um `UpperBodyTwist` em cada esqueleto mantém o tronco de frente quando o clipe de
+## baixo gira o quadril (correr de lado). Não muda regra de jogo: só lê. Os componentes de combate
+## são opcionais; sem eles, a situação correspondente nunca ocorre.
 
 # Nós da árvore: base (transição entre clipes) → base_speed → layer.in; overlay → layer.blend.
 const BASE_NODE: StringName = &"base"
@@ -33,6 +34,7 @@ const OVERLAY_CLIPS: Array[AnimationRules.Clip] = [
 @export var recovery: RecoveryComponent
 
 var _tree: AnimationTree
+var _twists: Array[UpperBodyTwist] = []
 var _current_clip: int = -1
 var _current_overlay: int = -1
 var _overlay_weight: float = 0.0
@@ -40,8 +42,8 @@ var _restart_requested: bool = false
 var _guard_hit_left: float = 0.0
 
 
-## Confere os clipes, marca os de locomoção e guarda como repetidos, monta a árvore de camadas e
-## escuta os eventos que recomeçam um clipe.
+## Confere os clipes, marca os de locomoção e guarda como repetidos, monta a árvore de camadas e a
+## compensação do tronco e escuta os eventos que recomeçam um clipe.
 func _ready() -> void:
 	if animation_player == null or animations == null or body == null:
 		push_warning("%s: CharacterAnimator sem animation_player, animations ou body." % get_path())
@@ -52,6 +54,7 @@ func _ready() -> void:
 		if animation_player.has_animation(clip_name):
 			animation_player.get_animation(clip_name).loop_mode = Animation.LOOP_LINEAR
 	_tree = _build_tree()
+	_twists = _build_twists()
 	if attack != null:
 		attack.attack_started.connect(_on_attack_attack_started)
 	if hurt_box != null:
@@ -61,7 +64,8 @@ func _ready() -> void:
 
 
 ## Escolhe os clipes das duas camadas, troca com transição quando mudam (ou recomeça quando
-## pedido), ajusta a velocidade da camada de baixo e o peso da de cima.
+## pedido), ajusta a velocidade da camada de baixo e o peso da de cima, que é também a intensidade
+## da compensação do tronco.
 func _process(delta: float) -> void:
 	_guard_hit_left = maxf(_guard_hit_left - delta, 0.0)
 	var state: AnimationState = _read_state()
@@ -84,6 +88,8 @@ func _process(delta: float) -> void:
 	var weight_step: float = delta / maxf(animations.blend_time, 0.001)
 	_overlay_weight = move_toward(_overlay_weight, 1.0 if overlay_on else 0.0, weight_step)
 	_tree.set(_parameter_path(LAYER_NODE, &"blend_amount"), _overlay_weight)
+	for twist: UpperBodyTwist in _twists:
+		twist.influence = _overlay_weight
 
 
 ## Devolve o clipe que a camada de baixo (corpo inteiro) está tocando, ou -1 antes do primeiro.
@@ -154,6 +160,21 @@ func _build_tree() -> AnimationTree:
 	tree.anim_player = tree.get_path_to(animation_player)
 	tree.root_node = tree.get_path_to(animation_player.get_node(animation_player.root_node))
 	return tree
+
+
+## Cria um `UpperBodyTwist` no osso `upper_body_root` de cada `Skeleton3D` do modelo, começando
+## sem efeito, e devolve a lista.
+func _build_twists() -> Array[UpperBodyTwist]:
+	var twists: Array[UpperBodyTwist] = []
+	var model_root: Node = animation_player.get_node(animation_player.root_node)
+	for found: Node in model_root.find_children("*", "Skeleton3D"):
+		var twist: UpperBodyTwist = UpperBodyTwist.new()
+		twist.name = &"UpperBodyTwist"
+		twist.bone_name = animations.upper_body_root
+		twist.influence = 0.0
+		found.add_child(twist)
+		twists.append(twist)
+	return twists
 
 
 ## Acrescenta a `blend_tree` uma transição `node_name` com uma entrada por clipe de `clips`, cada
