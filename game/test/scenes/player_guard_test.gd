@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## vida.
 
 const HENCHMAN_SCENE: String = "res://enemies/henchman/henchman.tscn"
-## Cautela (1,5 s) + preparo da investida (0,8 s) + folga: até 4 s de física.
+## Cautela (1,5 s) + preparo da investida (0,6 s) + folga: até 4 s de física.
 const MAX_WAIT_PHYSICS_FRAMES: int = 240
 
 
