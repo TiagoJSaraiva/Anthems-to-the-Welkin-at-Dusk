@@ -12,7 +12,6 @@
 [ext_resource type="Resource" uid="uid://bcghldagyrd5a" path="res://player/sword_slash.tres" id="10_sword_slash"]
 [ext_resource type="Script" uid="uid://dyt6d577h4x5r" path="res://components/hit/hit_box.gd" id="11_hit_box"]
 [ext_resource type="Script" uid="uid://0e7vlbdrkmk4" path="res://components/hit/hurt_box.gd" id="12_hurt_box"]
-[ext_resource type="Script" uid="uid://b26n1toed37f5" path="res://components/visual/combat_visual.gd" id="13_visual"]
 [ext_resource type="PackedScene" uid="uid://bd14gr28gy8ne" path="res://assets/kaykit/characters/Knight.glb" id="14_model"]
 [ext_resource type="Script" uid="uid://7vbwfxnfbr0v" path="res://components/visual/character_animator.gd" id="15_animator"]
 [ext_resource type="Resource" path="res://player/player_animations.tres" id="16_animations"]
@@ -24,14 +23,6 @@
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.4
 height = 1.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_slash"]
-size = Vector3(2.2, 0.05, 1.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slash"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 1, 1, 0.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(2.2, 1.5, 1.6)
@@ -58,12 +49,6 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Knight" parent="Visual" unique_id=125612173 instance=ExtResource("14_model")]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 0, 0, 0)
-
-[node name="SlashMesh" type="MeshInstance3D" parent="Visual" unique_id=1177024002]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.9)
-visible = false
-mesh = SubResource("BoxMesh_slash")
-surface_material_override/0 = SubResource("StandardMaterial3D_slash")
 
 [node name="Locomotion" type="Node" parent="." unique_id=1549821223 node_paths=PackedStringArray("body")]
 script = ExtResource("3_locomotion")
@@ -110,15 +95,6 @@ attack = NodePath("../Sword")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox" unique_id=1588020408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_hurt")
-
-[node name="CombatVisual" type="Node" parent="." unique_id=2055355153 node_paths=PackedStringArray("model_root", "slash_mesh", "vulnerability", "guard", "attack", "health")]
-script = ExtResource("13_visual")
-model_root = NodePath("../Visual/Knight")
-slash_mesh = NodePath("../Visual/SlashMesh")
-vulnerability = NodePath("../Vulnerability")
-guard = NodePath("../Guard")
-attack = NodePath("../Sword")
-health = NodePath("../Health")
 
 [node name="Animator" type="Node" parent="." unique_id=1826018849 node_paths=PackedStringArray("animation_player", "body", "health", "vulnerability", "guard", "attack", "hurt_box", "recovery")]
 script = ExtResource("15_animator")

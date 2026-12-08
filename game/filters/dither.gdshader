@@ -1,7 +1,7 @@
 // Primeiro passe do filtro de tela: pixeliza a imagem do jogo, reduz a poucos tons com dithering
 // ordenado (Bayer 8x8) e pinta numa paleta de cinzas levemente quentes. Vermelhos e laranjas
-// saturados não viram cinza: passam a uma rampa de realce, para sangue e alertas de combate
-// continuarem legíveis.
+// saturados não viram cinza: passam a uma rampa de realce, para o sangue e as cores fortes do
+// mundo continuarem legíveis.
 shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_nearest;
@@ -31,7 +31,7 @@ uniform bool accent_enabled = true;
 uniform vec4 accent_color : source_color = vec4(0.86, 0.12, 0.13, 1.0);
 uniform vec4 accent_shadow_color : source_color = vec4(0.36, 0.05, 0.07, 1.0);
 // Matiz central do realce (0 = vermelho) e quanto ele se estende para cada lado; 0,09 alcança
-// o laranja do preparo da investida.
+// os laranjas saturados.
 uniform float accent_hue_center : hint_range(0.0, 1.0, 0.005) = 0.0;
 uniform float accent_hue_width : hint_range(0.0, 0.5, 0.005) = 0.09;
 uniform float accent_hue_softness : hint_range(0.001, 0.2, 0.001) = 0.03;

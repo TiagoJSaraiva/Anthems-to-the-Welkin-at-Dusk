@@ -41,7 +41,7 @@ Dados: `AttackData` (efeitos, defesa possível, fases e ritmo) e os `*Config`, t
 - **Vulnerável** (`player_vulnerability.tres`, 0,6 s): não age; o ataque é cancelado e o escudo abaixado.
 - **Morte**: para de lutar, a HurtBox deixa de receber golpes e o player emite `died`; nas fases, a `LevelSequence` mostra a tela de morte e o revive no lugar (ver `fases.md`); na arena de teste, ela é recarregada depois de `restart_delay` (1,5 s).
 - **Reviver** (`revive`): vida cheia e medidor zerado, deitado onde morreu (`RecoveryComponent`); não age, não recebe golpes e não interage até `stand_up` terminar, quando emite `stood_up`.
-- Visual provisório (`CombatVisual`): escudo visível quando erguido, arco branco na fase de golpe, corpo laranja no preparo, amarelo quando vulnerável e cinza morto (o mesmo para os inimigos).
+- Sem avisos de cor nem forma do golpe na tela: o preparo, a vulnerabilidade e a morte se leem só pelas animações (ver `visual.md`).
 
 ## Sinais
 - `HealthComponent.damaged(amount, remaining)`, `died`.

@@ -16,7 +16,6 @@
 [ext_resource type="Resource" path="res://enemies/henchman/henchman_sword.tres" id="9_sword"]
 [ext_resource type="Script" path="res://components/hit/hit_box.gd" id="10_hit_box"]
 [ext_resource type="Script" path="res://components/hit/hurt_box.gd" id="11_hurt_box"]
-[ext_resource type="Script" path="res://components/visual/combat_visual.gd" id="12_visual"]
 [ext_resource type="Script" path="res://enemies/henchman/henchman_brain.gd" id="13_brain"]
 [ext_resource type="Resource" path="res://enemies/henchman/henchman_behavior.tres" id="14_behavior"]
 [ext_resource type="Script" path="res://enemies/states/idle_state.gd" id="15_idle"]
@@ -29,14 +28,6 @@
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.45
 height = 1.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_slash"]
-size = Vector3(1.6, 0.05, 1.6)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_slash"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.3, 0.3, 0.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hit"]
 size = Vector3(1.6, 1.5, 1.6)
@@ -59,12 +50,6 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="Barbarian" parent="Visual" instance=ExtResource("91_model")]
 transform = Transform3D(-0.8, 0, 0, 0, 0.8, 0, 0, 0, -0.8, 0, 0, 0)
-
-[node name="SlashMesh" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
-visible = false
-mesh = SubResource("BoxMesh_slash")
-surface_material_override/0 = SubResource("StandardMaterial3D_slash")
 
 [node name="Locomotion" type="Node" parent="." node_paths=PackedStringArray("body")]
 script = ExtResource("2_locomotion")
@@ -114,15 +99,6 @@ attack = NodePath("../Sword")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HurtBox"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 shape = SubResource("CapsuleShape3D_hurt")
-
-[node name="CombatVisual" type="Node" parent="." node_paths=PackedStringArray("model_root", "slash_mesh", "vulnerability", "guard", "attack", "health")]
-script = ExtResource("12_visual")
-model_root = NodePath("../Visual/Barbarian")
-slash_mesh = NodePath("../Visual/SlashMesh")
-vulnerability = NodePath("../Vulnerability")
-guard = NodePath("../Guard")
-attack = NodePath("../Sword")
-health = NodePath("../Health")
 
 [node name="Brain" type="Node" parent="." node_paths=PackedStringArray("chase_state", "caution_state", "lunge_state", "body", "locomotion", "vulnerability", "idle_state", "staggered_state")]
 script = ExtResource("13_brain")

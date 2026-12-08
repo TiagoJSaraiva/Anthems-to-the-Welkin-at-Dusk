@@ -30,8 +30,8 @@ crescem com a janela.
 4. Pinta numa rampa de três cores: `shadow_color` → `mid_color` → `light_color`.
 5. **Realce:** cor com matiz a até `accent_hue_width` (0,09) do vermelho, saturação acima de
    `accent_min_saturation` (0,55) e brilho acima de `accent_min_value` (0,6) vai para a rampa
-   `accent_shadow_color` → `accent_color`, também pontilhada. O brilho mínimo é o que separa o
-   laranja do preparo da investida dos marrons (troncos, caminho), que têm o mesmo matiz.
+   `accent_shadow_color` → `accent_color`, também pontilhada. O brilho mínimo é o que separa os
+   laranjas vivos dos marrons (troncos, caminho), que têm o mesmo matiz.
 
 **Filme antigo** (o aleatório muda a `film_fps` = 16 quadros por segundo, não a cada quadro do jogo):
 - oscilação do quadro (`weave_amount`) e tremulação de brilho (`flicker_strength`);

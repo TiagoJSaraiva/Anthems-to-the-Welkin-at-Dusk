@@ -11,8 +11,6 @@ componentes.
 - `components/visual/animation_rules.gd` (`AnimationRules`): regras puras de escolha do clipe e da velocidade de reprodução.
 - `components/visual/animation_set.gd` (`AnimationSet`): nomes dos clipes de cada situação, referências de velocidade e o osso onde começa a parte de cima (`upper_body_root`, `spine`); um `.tres` por personagem.
 - `components/visual/model_loadout.gd` (`ModelLoadout`): esconde os acessórios das mãos que não são usados, prende uma arma extra a um encaixe e troca de conjunto em certos estados da IA.
-- `components/visual/combat_visual.gd` (`CombatVisual`): avisos de leitura de jogo (cor no preparo e na vulnerabilidade, arco do golpe).
-
 ## Personagens
 | Entidade | Modelo | Nas mãos (`ModelLoadout`) | Clipes próprios (`*_animations.tres`) |
 |---|---|---|---|
