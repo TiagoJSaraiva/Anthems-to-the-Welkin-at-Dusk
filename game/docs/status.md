@@ -21,9 +21,11 @@
 - MCP `godot` conferido: roda o projeto certo mesmo com outros editores abertos (recebe o caminho a cada chamada).
 - **Filtro de tela** (contribuição #1, `docs/sistemas/filtro-de-tela.md`): dithering pixelado de 3 px em cinzas quentes, com realce vermelho/laranja, e filme de rolo antigo por cima, na sequência de fases e na arena; a UI fica sem filtro.
 - **Escudo e intervalo do ataque:** ao abaixar o escudo o intervalo recomeça em `guard_lowered_cooldown_scale` (0,5, em `player_config.tres`); o parry perfeito usa `perfect_parry_cooldown_scale` (0,2); reerguer o escudo espera `release_lockout` de 0,2 s.
+- **Sem elementos de debug e avisos provisórios na tela:** saíram o painel de balanceamento (F3), o texto sobre os inimigos, as cores de aviso (preparo, vulnerável, morto) e o quadrado do golpe (`CombatVisual`). A leitura do combate fica só nas animações. O F5 (reaparecer inimigos) continua.
 - Check completo: 182 testes.
 
 ## Próximo passo
+- Validar jogando a leitura do combate sem as cores e o quadrado do golpe: dá para reagir à investida só pela animação de preparo (que ainda desliza), perceber o inimigo atordoado e o alcance da própria espada.
 - Validar jogando o V3:
   - Morte e respawn: tempo da tela de morte (~6,6 s no total) e leitura das frases; o levantar (`stand_up_time` 2 s contra 2,33 s do `Lie_StandUp`) e se a pose final emenda bem no `Idle`; raio (6 m) e tempo (2 s) do atordoamento (`@export` da `LevelSequence`).
   - Save: salvar no meio da luta, sair, "Continue": inimigos na posição, com vida e agressão.
@@ -32,7 +34,7 @@
 - Textos definitivos dos pensamentos e das frases da tela de morte.
 - MVP V4 (Notion): passar as plantas para cenas e substituir os menus provisórios pelos definitivos.
 - Validar jogando o intervalo menor do ataque depois de soltar o escudo (ajustar `guard_lowered_cooldown_scale` se ficar agressivo).
-- Validar o filtro de tela jogando: leitura dos personagens com o pixel de 3 px; o laranja do preparo da investida segue colorido e o amarelo da vulnerabilidade (vira cinza claro) ainda se lê; FPS com os dois passes (Compatibility); riscos e tremulação não cansam (`streak_strength`, `flicker_strength`); vinheta e desfoque de borda não atrapalham (`vignette_strength`, `edge_blur_radius`).
+- Validar o filtro de tela jogando: leitura dos personagens com o pixel de 3 px; FPS com os dois passes (Compatibility); riscos e tremulação não cansam (`streak_strength`, `flicker_strength`); vinheta e desfoque de borda não atrapalham (`vignette_strength`, `edge_blur_radius`).
 - O desenvolvedor valida as camadas jogando: passos na cautela (avançar, recuar, circular) e com o escudo; circular usa `Running_Strafe` a ~0,3× e pode parecer câmera lenta (criar `strafe_reference_speed` se precisar); postura do tronco sobre o quadril (trocar `upper_body_root` para `chest` no `.tres` se inclinar estranho); defesa em movimento só no tronco.
 - Olhar as texturas dos personagens e das armas em busca de manchas da compressão de vídeo (se houver, marcar como Lossless na importação).
 - O desenvolvedor joga as três cenas e valida: girar para onde anda ao mirar o golpe, olhar travado com o escudo, força do knockback, ritmo mais rápido, leitura dos personagens com a câmera afastada.
