@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" path="res://camera/fixed_camera.tscn" id="6_camera"]
 [ext_resource type="PackedScene" path="res://ui/transition/screen_fade.tscn" id="7_fade"]
-[ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="8_debug_overlay"]
 [ext_resource type="PackedScene" path="res://filters/screen_filter.tscn" id="9_screen_filter"]
 [ext_resource type="PackedScene" path="res://ui/thought/thought_display.tscn" id="10_thought_display"]
 [ext_resource type="PackedScene" path="res://ui/interaction/interaction_prompt.tscn" id="11_interaction_prompt"]
@@ -25,8 +24,6 @@ player_scene = ExtResource("5_player")
 [node name="LevelSlot" type="Node3D" parent="."]
 
 [node name="ScreenFilter" parent="." instance=ExtResource("9_screen_filter")]
-
-[node name="DebugOverlay" parent="." instance=ExtResource("8_debug_overlay")]
 
 [node name="ThoughtDisplay" parent="." instance=ExtResource("10_thought_display")]
 

@@ -1,7 +1,7 @@
 class_name LevelSequence
 extends Node3D
 ## Cena principal: carrega as fases em ordem. Põe o player no início de cada uma, enquadra a
-## câmera nela e liga o painel de debug. Quando o player sai pela saída aberta, escurece a tela,
+## câmera nela. Quando o player sai pela saída aberta, escurece a tela,
 ## troca para a próxima fase (depois da última, volta à primeira) e clareia. Quando o player morre,
 ## mostra a tela de morte, revive o player deitado onde caiu e, quando ele levanta, atordoa os
 ## inimigos próximos e a luta continua; a fase não recomeça. Esc abre a pausa, por onde se salva e
@@ -41,7 +41,6 @@ var _busy: bool = false
 @onready var camera: FixedCamera = $FixedCamera
 @onready var fade: ScreenFade = $ScreenFade
 @onready var death_screen: DeathScreen = $DeathScreen
-@onready var debug_overlay: DebugOverlay = $DebugOverlay
 @onready var thought_display: ThoughtDisplay = $ThoughtDisplay
 @onready var interaction_prompt: InteractionPrompt = $InteractionPrompt
 @onready var pause_menu: PauseMenu = $PauseMenu
@@ -112,8 +111,6 @@ func load_level(index: int, save: SaveData = null) -> void:
 	current_level.thought_requested.connect(thought_display.show_thought)
 	current_level.start(player, save)
 	camera.frame(current_level.view_bounds)
-	debug_overlay.player = player
-	debug_overlay.encounter = current_level.encounter
 	level_loaded.emit(current_index)
 
 

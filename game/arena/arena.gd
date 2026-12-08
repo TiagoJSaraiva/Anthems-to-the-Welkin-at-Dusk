@@ -1,8 +1,7 @@
 class_name Arena
 extends Node3D
 ## Arena de teste: plana e fechada, com a câmera fixa enquadrando tudo. Liga o player à câmera,
-## ao encontro de inimigos (que spawna ao abrir) e ao painel de debug, e reinicia a arena quando o
-## player morre.
+## ao encontro de inimigos (que spawna ao abrir) e reinicia a arena quando o player morre.
 
 ## Segundos entre a morte do player e o reinício da arena.
 @export var restart_delay: float = 1.5
@@ -12,17 +11,14 @@ extends Node3D
 @onready var player: Player = $Player
 @onready var camera: FixedCamera = $FixedCamera
 @onready var encounter: Encounter = $Encounter
-@onready var debug_overlay: DebugOverlay = $DebugOverlay
 
 
-## Enquadra a arena, entrega a câmera ao player, dá o player como alvo do encontro, liga o painel
-## de debug, spawna os inimigos e passa a ouvir a morte do player.
+## Enquadra a arena, entrega a câmera ao player, dá o player como alvo do encontro, spawna os
+## inimigos e passa a ouvir a morte do player.
 func _ready() -> void:
 	camera.frame(view_bounds)
 	player.camera = camera
 	encounter.target = player
-	debug_overlay.player = player
-	debug_overlay.encounter = encounter
 	encounter.spawn_all()
 	player.died.connect(_on_player_died)
 

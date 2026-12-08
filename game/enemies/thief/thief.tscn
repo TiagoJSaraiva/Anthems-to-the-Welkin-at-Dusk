@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://enemies/enemy.gd" id="1_enemy"]
-[ext_resource type="Script" path="res://ui/debug/enemy_debug_label.gd" id="90_debug_label"]
 [ext_resource type="PackedScene" path="res://assets/kaykit/characters/Rogue.glb" id="91_model"]
 [ext_resource type="Script" path="res://components/visual/character_animator.gd" id="92_animator"]
 [ext_resource type="Resource" path="res://enemies/thief/thief_animations.tres" id="93_animations"]
@@ -178,18 +177,6 @@ attack = NodePath("../../Dagger")
 
 [node name="Staggered" type="Node" parent="Brain"]
 script = ExtResource("23_staggered")
-
-[node name="DebugLabel" type="Label3D" parent="." node_paths=PackedStringArray("brain", "health", "vulnerability")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-pixel_size = 0.01
-billboard = 1
-no_depth_test = true
-font_size = 28
-outline_size = 8
-script = ExtResource("90_debug_label")
-brain = NodePath("../Brain")
-health = NodePath("../Health")
-vulnerability = NodePath("../Vulnerability")
 
 [node name="Animator" type="Node" parent="." node_paths=PackedStringArray("animation_player", "body", "health", "vulnerability", "guard", "attack", "hurt_box", "ranged_state")]
 script = ExtResource("92_animator")

@@ -144,7 +144,7 @@ func _spawn(point: SpawnPoint, allow_spawn_aggro: bool) -> Enemy:
 	if enemy == null:
 		push_warning("%s: a cena do SpawnPoint não tem Enemy na raiz." % point.get_path())
 		return null
-	# O nome do ponto identifica o inimigo no painel de debug e na árvore remota.
+	# O nome do ponto identifica o inimigo na árvore remota.
 	enemy.name = "%sEnemy" % point.name
 	add_child(enemy, true)
 	var facing: Basis = Basis(Vector3.UP, point.global_rotation.y)

@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://spawn/spawn_point.gd" id="5_spawn_point"]
 [ext_resource type="PackedScene" path="res://enemies/henchman/henchman.tscn" id="6_henchman"]
 [ext_resource type="PackedScene" path="res://enemies/thief/thief.tscn" id="7_thief"]
-[ext_resource type="PackedScene" path="res://ui/debug/debug_overlay.tscn" id="8_debug_overlay"]
 [ext_resource type="PackedScene" path="res://filters/screen_filter.tscn" id="9_screen_filter"]
 
 [sub_resource type="Environment" id="Environment_arena"]
@@ -146,5 +145,3 @@ enemy_scene = ExtResource("7_thief")
 aggro_radius = 15.0
 
 [node name="ScreenFilter" parent="." instance=ExtResource("9_screen_filter")]
-
-[node name="DebugOverlay" parent="." instance=ExtResource("8_debug_overlay")]

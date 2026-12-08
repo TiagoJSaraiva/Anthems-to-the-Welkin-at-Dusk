@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## depois do dithering, sobre uma cópia da tela já pontilhada.
 
 const SCREEN_FILTER_SCENE: String = "res://filters/screen_filter.tscn"
-# A UI do jogo (painel de debug, escurecimento) usa camadas a partir de 1.
+# A UI do jogo (pensamentos, escurecimento, menus) usa camadas a partir de 1.
 const FIRST_UI_LAYER: int = 1
 
 var _filter: CanvasLayer
